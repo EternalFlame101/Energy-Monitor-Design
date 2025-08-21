@@ -5,8 +5,11 @@
  * Author : Team 21
  */ 
 
-#include <avr/io.h>
+#define F_CPU 2000000UL
+#define BAUD 9600UL
 
+#include <avr/io.h>
+#include "include/uart.h"
 
 int main(void)
 {
