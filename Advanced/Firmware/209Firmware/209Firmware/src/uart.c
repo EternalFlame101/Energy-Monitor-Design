@@ -39,3 +39,38 @@ void convert_digits_to_ascii(uint8_t digits[3])
 	digits[1] = digits[1] + 48;			// Convert tens digit
 	digits[2] = digits[2] + 48;			// Convert ones digit
 }
+
+void make_format_string(const char *label, char *buffer)
+{
+	uint8_t i = 0;
+	while (label[i] != '\0') {
+		buffer[i] = label[i];
+		i++;
+	}
+	buffer[i] = '\0'; // Null terminate
+}
+
+void make_digits_string(uint8_t digits[3], char *buffer, uint8_t value_type)
+{
+	// Format: 0 = XY.Z, 1 = XYZ, 2 = X.YZ
+	uint8_t i = 0;
+	
+	buffer[i++] = digits[0];
+	if (value_type == 2) buffer[i++] = '.';		// If the value type belongs to power
+	buffer[i++] = digits[1];
+	if (value_type == 0) buffer[i++] = '.';		// If the value type belongs to voltage
+	buffer[i++] = digits[2];
+		
+	buffer[i++] = '\r';
+	buffer[i++] = '\n';
+	buffer[i++] = '\0'; // Null terminate
+}
+
+void uart_transmit_string(const char *str)
+{
+	uint8_t i = 0;
+	while (str[i] != '\0') {	// Print all characters in the array of strings
+		uart_transmit(str[i]);
+		i++;
+	}
+}
