@@ -5,9 +5,9 @@
  * Author : Team 21
  */ 
 
-#include <util/delay.h>
 #include "include/common.h"
 #include "include/uart.h"
+#include <util/delay.h>
 
 #define DELAY_1S				_delay_ms(1000)
 
