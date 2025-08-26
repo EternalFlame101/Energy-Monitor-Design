@@ -35,9 +35,9 @@ void extract_digits(uint16_t value, uint8_t digits[3])
 
 void convert_digits_to_ascii(uint8_t digits[3])
 {
-	digits[0] = digits[0] + 48;			// Convert hundreds digit
-	digits[1] = digits[1] + 48;			// Convert tens digit
-	digits[2] = digits[2] + 48;			// Convert ones digit
+	digits[0] = digits[0] + ASCII_ZERO_DECIMAL_VALUE;			// Convert hundreds digit
+	digits[1] = digits[1] + ASCII_ZERO_DECIMAL_VALUE;			// Convert tens digit
+	digits[2] = digits[2] + ASCII_ZERO_DECIMAL_VALUE;			// Convert ones digit
 }
 
 void make_format_string(const char *label, char *buffer)

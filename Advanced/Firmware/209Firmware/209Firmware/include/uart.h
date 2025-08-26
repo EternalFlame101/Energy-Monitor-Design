@@ -9,7 +9,8 @@
 #ifndef _UART_H_
 #define _UART_H_
 
-#define BAUD 9600UL
+#define BAUD						9600UL
+#define ASCII_ZERO_DECIMAL_VALUE	48
 
 #include <avr/io.h>
 

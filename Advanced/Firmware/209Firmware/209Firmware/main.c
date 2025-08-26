@@ -17,7 +17,7 @@
 
 #define RMS_VOLTAGE_FORMAT		"RMS Voltage is: "
 #define PEAK_CURRENT_FORMAT		"Peak Current is: "
-#define POWER_PRE_FORMAT		"Power is: "
+#define POWER_FORMAT			"Power is: "
 
 #define VALUE_TYPE_VOLTAGE		0
 #define VALUE_TYPE_CURRENT		1
@@ -65,7 +65,7 @@ int main(void)
         // ---- Power X.YZ ----
 		extract_digits(scaled_power, power_digits);
 		convert_digits_to_ascii(power_digits);
-        make_format_string(POWER_PRE_FORMAT, pre_text_buffer);
+        make_format_string(POWER_FORMAT, pre_text_buffer);
         make_digits_string(power_digits, value_buffer, VALUE_TYPE_POWER);
         
         uart_transmit_string(pre_text_buffer);
