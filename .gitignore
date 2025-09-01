@@ -3,6 +3,11 @@
 desktop.ini
 Icon*
 
+## Ignore VScode files
+.vscode
+.venv
+.env
+
 ## Ignore Altium files
 *.LOG
 __Previews/
