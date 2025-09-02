@@ -1,0 +1,43 @@
+<!-- app/templates/settings.html -->
+{% extends "base.html" %}
+{% block content %}
+  <div class="card">
+    <h2 style="margin-top:0">Settings</h2>
+    <p class="help">These are local UI preferences stored in your browser (no server change).</p>
+    <form id="settings-form" class="grid cols-2">
+      <div>
+        <label>API Base URL</label>
+        <input id="apiBase" class="btn" style="width:100%" placeholder="/api">
+        <div class="help">Used by the UI (SSE stays at <code>/api/stream</code>).</div>
+      </div>
+      <div>
+        <label>Theme</label>
+        <select id="theme" class="btn" style="width:100%">
+          <option value="light">Light</option>
+          <option value="dark">Dark (WIP)</option>
+        </select>
+      </div>
+      <div>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+{% block scripts %}
+  <script>
+    const form = document.getElementById('settings-form');
+    const apiBase = document.getElementById('apiBase');
+    const theme = document.getElementById('theme');
+
+    // load
+    apiBase.value = localStorage.getItem('apiBase') || '/api';
+    theme.value = localStorage.getItem('theme') || 'light';
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      localStorage.setItem('apiBase', apiBase.value || '/api');
+      localStorage.setItem('theme', theme.value || 'light');
+      alert('Saved!');
+    });
+  </script>
+{% endblock %}

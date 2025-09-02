@@ -1,0 +1,23 @@
+<!-- app/templates/log.html -->
+{% extends "base.html" %}
+{% block content %}
+  <div class="card" style="margin-bottom:12px;">
+    <div class="row-actions">
+      <a class="btn primary" href="/api/download/today.ndjson">Download today's NDJSON</a>
+      <span class="help">Raw append-only file. Each line = one JSON reading.</span>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Recent Records (live)</h3>
+    <div class="help">Newest at top. Limited to last ~200 in the browser.</div>
+    <table class="table" id="log-table">
+      <thead>
+        <tr><th>Time</th><th>Device</th><th>Seq</th><th>Vrms (V)</th><th>Irms (A)</th><th>Pavg (W)</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/log.js') }}"></script>
+{% endblock %}

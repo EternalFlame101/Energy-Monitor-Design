@@ -1,13 +1,30 @@
+<!-- app/templates/base.html -->
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>{{ title or "Current & Voltage Dashboard" }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  {% block extra_head %}{% endblock %}
 </head>
 <body>
-  <main>{% block content %}{% endblock %}</main>
-  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
-  <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+  <header class="header">
+    <div class="nav-wrap">
+      <div class="brand"><a href="{{ url_for('web.home') }}">SEC Dashboard</a></div>
+      <nav class="nav">
+        <a href="{{ url_for('web.home') }}" class="{{ 'active' if request.path=='/' else '' }}">Home</a>
+        <a href="{{ url_for('web.view') }}" class="{{ 'active' if request.path.startswith('/view') else '' }}">View</a>
+        <a href="{{ url_for('web.log') }}" class="{{ 'active' if request.path.startswith('/log') else '' }}">Log</a>
+        <a href="{{ url_for('web.settings') }}" class="{{ 'active' if request.path.startswith('/settings') else '' }}">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block scripts %}{% endblock %}
 </body>
 </html>

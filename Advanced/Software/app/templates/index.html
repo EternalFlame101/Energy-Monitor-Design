@@ -1,4 +1,38 @@
+<!-- app/templates/index.html -->
 {% extends "base.html" %}
 {% block content %}
-<h2>Hello World</h2>
+  <div class="grid cols-2">
+    <div class="card">
+      <h2 style="margin-top:0">Welcome</h2>
+      <p>This dashboard shows live Current & Voltage telemetry from your ATmega328P via ESP32 Wi-Fi.</p>
+      <p class="help">Use <strong>View</strong> for charts, <strong>Log</strong> for raw records & download, and <strong>Settings</strong> for local UI prefs.</p>
+      <div class="row-actions">
+        <a class="btn primary" href="{{ url_for('web.view') }}">Go to Live View</a>
+        <a class="btn" href="{{ url_for('web.log') }}">Open Logs</a>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Latest Reading</h3>
+      <div class="metrics">
+        <div class="metric"><span>Vrms</span><div id="home_v">–</div></div>
+        <div class="metric"><span>Irms</span><div id="home_i">–</div></div>
+        <div class="metric"><span>Pavg</span><div id="home_p">–</div></div>
+      </div>
+      <div class="help">Live values update via SSE from <code>/api/stream</code>.</div>
+    </div>
+  </div>
+{% endblock %}
+{% block scripts %}
+  <script>
+    const vEl = document.getElementById('home_v');
+    const iEl = document.getElementById('home_i');
+    const pEl = document.getElementById('home_p');
+    const es = new EventSource('/api/stream');
+    es.onmessage = ev => {
+      const m = JSON.parse(ev.data.replace(/'/g,'"'));
+      vEl.textContent = `${m.Vrms_V.toFixed(2)} V`;
+      iEl.textContent = `${m.Irms_A.toFixed(3)} A`;
+      pEl.textContent = `${m.Pavg_W.toFixed(2)} W`;
+    };
+  </script>
 {% endblock %}

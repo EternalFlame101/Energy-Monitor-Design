@@ -1,0 +1,18 @@
+<!-- app/templates/view.html -->
+{% extends "base.html" %}
+{% block extra_head %}
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+{% endblock %}
+{% block content %}
+  <div class="metrics">
+    <div class="metric"><span>Vrms</span><div id="v">–</div></div>
+    <div class="metric"><span>Irms</span><div id="i">–</div></div>
+    <div class="metric"><span>Pavg</span><div id="p">–</div></div>
+  </div>
+  <div class="card"><div id="chart_v" class="chart"></div></div>
+  <div class="card"><div id="chart_i" class="chart"></div></div>
+  <div class="card"><div id="chart_p" class="chart"></div></div>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}
