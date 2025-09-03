@@ -3,26 +3,6 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-
-  <!-- Apply saved theme ASAP to avoid flash -->
-  <script>
-    (function () {
-      try {
-        const saved = localStorage.getItem('theme'); // 'light' | 'dark' | 'system'
-        const mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
-        const resolve = (val) => (val === 'system' ? (mq && mq.matches ? 'dark' : 'light') : (val || 'light'));
-        document.documentElement.setAttribute('data-theme', resolve(saved));
-
-        // Keep system in sync if chosen
-        if (saved === 'system' && mq) {
-          mq.addEventListener('change', (e) => {
-            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
-          });
-        }
-      } catch (_) {}
-    })();
-  </script>
-
   <title>{{ title or "Current & Voltage Dashboard" }}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
   {% block extra_head %}{% endblock %}
@@ -32,10 +12,8 @@
     <div class="nav-wrap">
       <div class="brand"><a href="{{ url_for('web.home') }}">SEC Dashboard</a></div>
 
-      <!-- hamburger for small screens -->
       <button class="menu-toggle" data-nav-toggle aria-expanded="false" aria-controls="primary-nav" aria-label="Menu">☰</button>
 
-      <!-- nav panel -->
       <nav id="primary-nav" class="nav" data-site-nav>
         <a href="{{ url_for('web.home') }}" class="{{ 'active' if request.path=='/' else '' }}">Home</a>
         <a href="{{ url_for('web.view') }}" class="{{ 'active' if request.path.startswith('/view') else '' }}">View</a>
@@ -49,50 +27,7 @@
     {% block content %}{% endblock %}
   </main>
 
-  <!-- Always-on tiny hamburger toggle + outside-click to close -->
-  <script>
-  (function(){
-    const btn = document.querySelector('[data-nav-toggle]');
-    const nav = document.querySelector('[data-site-nav]');
-    if(btn && nav){
-      btn.addEventListener('click', () => {
-        const open = btn.getAttribute('aria-expanded') === 'true';
-        btn.setAttribute('aria-expanded', String(!open));
-        nav.classList.toggle('open');
-      });
-      document.addEventListener('click', (e) => {
-        if(!nav.classList.contains('open')) return;
-        if(!e.target.closest('.header')){
-          nav.classList.remove('open');
-          btn.setAttribute('aria-expanded','false');
-        }
-      });
-    }
-
-    // Helper so other scripts can react to theme changes
-    window.applyTheme = function(mode){
-      // mode: 'light' | 'dark' | 'system'
-      try { localStorage.setItem('theme', mode); } catch(_) {}
-      const mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
-      const resolved = (mode === 'system') ? (mq && mq.matches ? 'dark' : 'light') : mode;
-      document.documentElement.setAttribute('data-theme', resolved);
-
-      // If system, live sync with OS
-      if (mode === 'system' && mq) {
-        if (!window.__themeSyncAttached) {
-          mq.addEventListener('change', (e) => {
-            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
-            window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: e.matches ? 'dark' : 'light' } }));
-          });
-          window.__themeSyncAttached = true;
-        }
-      }
-      // Notify listeners (charts)
-      window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: resolved, mode } }));
-    };
-  })();
-  </script>
-
+  <script src="{{ url_for('static', filename='js/nav.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -27,25 +27,5 @@
   </div>
 {% endblock %}
 {% block scripts %}
-  <script>
-    (function(){
-      const apiBase  = document.getElementById('apiBase');
-      const btnLight = document.getElementById('btnLight');
-      const btnDark  = document.getElementById('btnDark');
-      const btnSys   = document.getElementById('btnSystem');
-
-      try { apiBase.value = localStorage.getItem('apiBase') || '/api'; } catch (_) {}
-
-      btnLight.addEventListener('click', () => window.applyTheme('light'));
-      btnDark .addEventListener('click', () => window.applyTheme('dark'));
-      btnSys  .addEventListener('click', () => window.applyTheme('system'));
-
-      document.getElementById('saveApiBtn').addEventListener('click', () => {
-        try {
-          localStorage.setItem('apiBase', apiBase.value || '/api');
-          alert('API base saved.');
-        } catch (e) { alert('Could not save.'); }
-      });
-    })();
-  </script>
+  <script src="{{ url_for('static', filename='js/settings.js') }}"></script>
 {% endblock %}
