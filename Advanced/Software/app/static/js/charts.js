@@ -1,7 +1,6 @@
 // View page charts with per-chart Follow Live, Reset Zoom, and a global Follow Live (All).
-// RESET now forces the true default view by rebuilding the layout via Plotly.react:
-//   X = last 60s window (or autorange if no data yet), Y = autorange.
-//   Follow Live state is NOT changed by reset.
+// Mobile fix: any touch inside a chart immediately disables follow,
+// and we persist the current zoom across resizes / URL bar collapse / orientation changes.
 
 function isPhone(){ return window.matchMedia('(max-width:480px)').matches; }
 function resolvedTheme(){ return (document.documentElement.getAttribute('data-theme') === 'dark') ? 'dark':'light'; }
@@ -37,9 +36,9 @@ function traceStyle(idx){
 
 /* ---------- state ---------- */
 const charts={
-  chart_v:{id:'chart_v',y:'V',idx:0,autoFollow:true,lastRange:null},
-  chart_i:{id:'chart_i',y:'A',idx:1,autoFollow:true,lastRange:null},
-  chart_p:{id:'chart_p',y:'W',idx:2,autoFollow:true,lastRange:null},
+  chart_v:{id:'chart_v',y:'V',idx:0,autoFollow:true,lastRange:null, exploringUntil:0},
+  chart_i:{id:'chart_i',y:'A',idx:1,autoFollow:true,lastRange:null, exploringUntil:0},
+  chart_p:{id:'chart_p',y:'W',idx:2,autoFollow:true,lastRange:null, exploringUntil:0},
 };
 
 function setFollowUI(cfg){
@@ -68,29 +67,25 @@ const PLOT_CONFIG = {
   modeBarButtonsToRemove:['autoScale2d','resetScale2d']
 };
 
-/** Force default view using Plotly.react (avoids race with streaming):
- *  X: last 60s window around latest point (if any) else autorange
- *  Y: autorange
- *  Does NOT change cfg.autoFollow.
- */
 function resetToDefault(cfg, seconds=60){
   const el=document.getElementById(cfg.id);
-  // clone current data (keep the streaming trace)
   const data = (el.data || []).map(tr => ({...tr}));
   const layout = chartLayout(cfg.y);
-
   const xmax = getLatestX(cfg);
-  if (xmax != null) {
-    layout.xaxis = {...(layout.xaxis||{}), range:[xmax-seconds, xmax]};
-  } else {
-    layout.xaxis = {...(layout.xaxis||{}), autorange:true};
-  }
+  if (xmax != null) layout.xaxis = {...(layout.xaxis||{}), range:[xmax-seconds,xmax]};
+  else layout.xaxis = {...(layout.xaxis||{}), autorange:true};
   layout.yaxis = {...(layout.yaxis||{}), autorange:true};
-
   return Plotly.react(el, data, layout, PLOT_CONFIG).then(()=>{
     if (cfg.autoFollow) cfg.lastRange=null;
     else if (layout.xaxis && layout.xaxis.range) cfg.lastRange = layout.xaxis.range.slice();
   });
+}
+
+/* Read the *current* plotted x-range from the DOM (stronger than our cache) */
+function currentXRange(cfg){
+  const el=document.getElementById(cfg.id);
+  const fl=el && el._fullLayout && el._fullLayout.xaxis;
+  return (fl && fl.range && fl.range.length===2) ? fl.range.slice() : null;
 }
 
 /* ---------- init ---------- */
@@ -102,35 +97,58 @@ function initChart(cfg){
   );
   const el=document.getElementById(cfg.id);
 
-  // detect zoom/pan (desktop + mobile)
+  // Any touch inside the plot area -> exploring mode immediately (mobile-safe)
+  el.addEventListener('touchstart', () => {
+    cfg.autoFollow=false;
+    cfg.exploringUntil = Date.now() + 1200; // 1.2s grace to ignore stream snaps
+    // capture the current range as soon as possible
+    const r = currentXRange(cfg);
+    if (r) cfg.lastRange = r;
+    setFollowUI(cfg); setFollowAllUI();
+  }, {passive:true});
+
+  // For completeness, mouse down on desktop also sets exploring (doesn’t hurt)
+  el.addEventListener('mousedown', () => {
+    cfg.autoFollow=false;
+    cfg.exploringUntil = Date.now() + 800;
+    const r = currentXRange(cfg);
+    if (r) cfg.lastRange = r;
+    setFollowUI(cfg); setFollowAllUI();
+  });
+
+  // Plotly relayout (zoom/pan) -> exploring
   el.addEventListener('plotly_relayout',ev=>{
     const e=ev.detail||ev;
     const hasRange=e['xaxis.range[0]']!==undefined||e['xaxis.range[1]']!==undefined||
                    (e['xaxis.range'] && e['xaxis.range'].length===2);
     if(hasRange){
       cfg.autoFollow=false;
-      const fl=el._fullLayout;
-      if(fl.xaxis&&fl.xaxis.range) cfg.lastRange=[fl.xaxis.range[0],fl.xaxis.range[1]];
+      const r = currentXRange(cfg);
+      if (r) cfg.lastRange = r;
       setFollowUI(cfg); setFollowAllUI();
     }
   });
+  // Continuous relayout while pinching
   el.addEventListener('plotly_relayouting',()=>{
-    cfg.autoFollow=false; setFollowUI(cfg); setFollowAllUI();
+    cfg.autoFollow=false;
+    cfg.exploringUntil = Date.now() + 1200;
+    const r = currentXRange(cfg);
+    if (r) cfg.lastRange = r;
+    setFollowUI(cfg); setFollowAllUI();
   });
 
   // buttons
   const followBtn=document.querySelector(`.follow-btn[data-chart="${cfg.id}"]`);
   const resetBtn=document.querySelector(`button[data-reset="${cfg.id}"]`);
-
   if(followBtn){
     followBtn.addEventListener('click',()=>{
       cfg.autoFollow=!cfg.autoFollow;
-      if(cfg.autoFollow){ cfg.lastRange=null; resetToDefault(cfg); } // snap to live
+      if(cfg.autoFollow){ cfg.lastRange=null; resetToDefault(cfg); }
       setFollowUI(cfg); setFollowAllUI();
     });
   }
   if(resetBtn){
-    resetBtn.addEventListener('click',()=>{ resetToDefault(cfg); }); // no change to follow state
+    resetBtn.addEventListener('click',()=>{ resetToDefault(cfg); });
   }
 
   setFollowUI(cfg);
@@ -172,31 +190,49 @@ es.onmessage=ev=>{
   Plotly.extendTraces('chart_i',{x:[[t]],y:[[m.Irms_A]]},[0]);
   Plotly.extendTraces('chart_p',{x:[[t]],y:[[m.Pavg_W]]},[0]);
 
-  // Slide live window only if autoFollow is ON
   const followWindow=60;
   for(const key of Object.keys(charts)){
     const cfg=charts[key];
+
+    // If user is exploring (recent touch/drag), don't try to slide the window yet.
+    if (Date.now() < cfg.exploringUntil) continue;
+
     if(cfg.autoFollow){
       Plotly.relayout(cfg.id,{'xaxis.range':[t-followWindow,t]});
+    } else {
+      // Persist user's view: refresh our cache from the live layout if needed
+      if (!cfg.lastRange) {
+        const r = currentXRange(cfg);
+        if (r) cfg.lastRange = r;
+      }
     }
   }
 };
 
-/* ---------- restyle on theme/resize ---------- */
+/* ---------- restyle on theme/resize/orientation ---------- */
 function restyleCharts(preserveRange=true){
   for(const key of Object.keys(charts)){
     const cfg=charts[key];
     const el=document.getElementById(cfg.id); if(!el) continue;
     const layout=chartLayout(cfg.y);
-    if(preserveRange&&!cfg.autoFollow&&cfg.lastRange){
-      layout.xaxis=layout.xaxis||{}; layout.xaxis.range=cfg.lastRange.slice();
+
+    if(preserveRange && !cfg.autoFollow){
+      // Prefer the *current* rendered range; fallback to cached lastRange.
+      const live = currentXRange(cfg);
+      const r = live || cfg.lastRange;
+      if (r) {
+        layout.xaxis=layout.xaxis||{}; layout.xaxis.range=r.slice();
+        cfg.lastRange = r.slice();
+      }
     }
     Plotly.react(el, el.data.map(tr=>({...tr})), layout, PLOT_CONFIG);
   }
 }
 let resizeTimer;
-window.addEventListener('resize',()=>{
+function debouncedRestyle(){
   clearTimeout(resizeTimer);
-  resizeTimer=setTimeout(()=>restyleCharts(true),100);
-});
+  resizeTimer=setTimeout(()=>restyleCharts(true),120);
+}
+window.addEventListener('resize',debouncedRestyle);
+window.addEventListener('orientationchange',debouncedRestyle);
 window.addEventListener('themechange',()=>restyleCharts(true));
