@@ -1,4 +1,3 @@
-<!-- app/templates/view.html -->
 {% extends "base.html" %}
 {% block extra_head %}
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
@@ -9,9 +8,13 @@
     <div class="metric"><span>Irms</span><div id="i">–</div></div>
     <div class="metric"><span>Pavg</span><div id="p">–</div></div>
   </div>
-  <div class="card"><div id="chart_v" class="chart"></div></div>
-  <div class="card"><div id="chart_i" class="chart"></div></div>
-  <div class="card"><div id="chart_p" class="chart"></div></div>
+
+  <!-- vertical spacing between charts -->
+  <div class="stack">
+    <div class="card"><div id="chart_v" class="chart"></div></div>
+    <div class="card"><div id="chart_i" class="chart"></div></div>
+    <div class="card"><div id="chart_p" class="chart"></div></div>
+  </div>
 {% endblock %}
 {% block scripts %}
   <script src="{{ url_for('static', filename='js/charts.js') }}"></script>

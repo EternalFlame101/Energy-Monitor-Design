@@ -12,15 +12,22 @@ const es = new EventSource('/api/stream');
 es.onmessage = (ev) => {
   const m = JSON.parse(ev.data.replace(/'/g,'"'));
   const tr = document.createElement('tr');
-
   const ts = new Date((m.ts || Date.now()/1000) * 1000).toLocaleTimeString();
-  tr.innerHTML = `
-    <td>${ts}</td>
-    <td>${m.device || '—'}</td>
-    <td>${m.seq ?? '—'}</td>
-    <td>${m.Vrms_V?.toFixed(2) ?? '—'}</td>
-    <td>${m.Irms_A?.toFixed(3) ?? '—'}</td>
-    <td>${m.Pavg_W?.toFixed(2) ?? '—'}</td>
-  `;
+
+  // Build cells with data-label so the CSS can render card layout on phones
+  [
+    ["Time", ts],
+    ["Device", m.device || "—"],
+    ["Seq", (m.seq ?? "—")],
+    ["Vrms (V)", (m.Vrms_V?.toFixed(2) ?? "—")],
+    ["Irms (A)", (m.Irms_A?.toFixed(3) ?? "—")],
+    ["Pavg (W)", (m.Pavg_W?.toFixed(2) ?? "—")]
+  ].forEach(([label, value]) => {
+    const td = document.createElement("td");
+    td.setAttribute("data-label", label);
+    td.textContent = value;
+    tr.appendChild(td);
+  });
+
   insertTop(tr);
 };

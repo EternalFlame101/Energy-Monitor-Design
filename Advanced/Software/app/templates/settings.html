@@ -1,43 +1,51 @@
-<!-- app/templates/settings.html -->
 {% extends "base.html" %}
 {% block content %}
   <div class="card">
     <h2 style="margin-top:0">Settings</h2>
-    <p class="help">These are local UI preferences stored in your browser (no server change).</p>
-    <form id="settings-form" class="grid cols-2">
+    <p class="help">Preferences are saved in your browser (localStorage).</p>
+
+    <div class="grid cols-2">
       <div>
-        <label>API Base URL</label>
+        <h3 style="margin-top:0">Theme</h3>
+        <div class="row-actions">
+          <button type="button" class="btn" id="btnLight">Light</button>
+          <button type="button" class="btn" id="btnDark">Dark</button>
+          <button type="button" class="btn" id="btnSystem">System</button>
+        </div>
+        <p class="help">Base accent is Biloba Flower purple. “System” follows your OS and updates live.</p>
+      </div>
+
+      <div>
+        <h3 style="margin-top:0">API Base URL</h3>
         <input id="apiBase" class="btn" style="width:100%" placeholder="/api">
-        <div class="help">Used by the UI (SSE stays at <code>/api/stream</code>).</div>
+        <div class="help">UI fetch base; SSE remains <code>/api/stream</code>.</div>
+        <div class="mt-1">
+          <button type="button" class="btn primary" id="saveApiBtn">Save</button>
+        </div>
       </div>
-      <div>
-        <label>Theme</label>
-        <select id="theme" class="btn" style="width:100%">
-          <option value="light">Light</option>
-          <option value="dark">Dark (WIP)</option>
-        </select>
-      </div>
-      <div>
-        <button type="submit" class="btn primary">Save</button>
-      </div>
-    </form>
+    </div>
   </div>
 {% endblock %}
 {% block scripts %}
   <script>
-    const form = document.getElementById('settings-form');
-    const apiBase = document.getElementById('apiBase');
-    const theme = document.getElementById('theme');
+    (function(){
+      const apiBase  = document.getElementById('apiBase');
+      const btnLight = document.getElementById('btnLight');
+      const btnDark  = document.getElementById('btnDark');
+      const btnSys   = document.getElementById('btnSystem');
 
-    // load
-    apiBase.value = localStorage.getItem('apiBase') || '/api';
-    theme.value = localStorage.getItem('theme') || 'light';
+      try { apiBase.value = localStorage.getItem('apiBase') || '/api'; } catch (_) {}
 
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      localStorage.setItem('apiBase', apiBase.value || '/api');
-      localStorage.setItem('theme', theme.value || 'light');
-      alert('Saved!');
-    });
+      btnLight.addEventListener('click', () => window.applyTheme('light'));
+      btnDark .addEventListener('click', () => window.applyTheme('dark'));
+      btnSys  .addEventListener('click', () => window.applyTheme('system'));
+
+      document.getElementById('saveApiBtn').addEventListener('click', () => {
+        try {
+          localStorage.setItem('apiBase', apiBase.value || '/api');
+          alert('API base saved.');
+        } catch (e) { alert('Could not save.'); }
+      });
+    })();
   </script>
 {% endblock %}
