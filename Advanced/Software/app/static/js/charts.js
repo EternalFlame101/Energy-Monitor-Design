@@ -1,164 +1,202 @@
-// app/static/js/charts.js
-// Keeps user zoom/pan while you stay on the View page.
-// Auto-follows the latest 60s only if you haven't zoomed yet (or after double-click autorange).
+// View page charts with per-chart Follow Live, Reset Zoom, and a global Follow Live (All).
+// RESET now forces the true default view by rebuilding the layout via Plotly.react:
+//   X = last 60s window (or autorange if no data yet), Y = autorange.
+//   Follow Live state is NOT changed by reset.
 
-/* ---------- helpers ---------- */
-function isPhone() {
-  return window.matchMedia('(max-width: 480px)').matches;
-}
-function resolvedTheme() {
-  const attr = document.documentElement.getAttribute('data-theme'); // 'light'|'dark'
-  return (attr === 'dark') ? 'dark' : 'light';
-}
+function isPhone(){ return window.matchMedia('(max-width:480px)').matches; }
+function resolvedTheme(){ return (document.documentElement.getAttribute('data-theme') === 'dark') ? 'dark':'light'; }
 
 /* ---------- layout + style ---------- */
-function chartLayout(yTitle) {
-  const phone = isPhone();
-  const theme = resolvedTheme();
-  const dark = theme === 'dark';
-  const paper = 'rgba(0,0,0,0)';  // transparent; card background shows through
-
-  const fontColor = dark ? '#e9eaff' : '#111827';
-  const gridColor = dark ? 'rgba(233,234,255,0.12)' : '#e5e7eb';
-  const axisColor = dark ? '#cfd1ff' : '#374151';
-
+function chartLayout(yTitle){
+  const phone=isPhone();
+  const dark=resolvedTheme()==='dark';
+  const paper='rgba(0,0,0,0)';
+  const fontColor=dark?'#e9eaff':'#111827';
+  const gridColor=dark?'rgba(233,234,255,0.12)':'#e5e7eb';
+  const axisColor=dark?'#cfd1ff':'#374151';
   return {
-    margin: { t: 16, r: phone ? 6 : 10, l: phone ? 34 : 50, b: phone ? 26 : 40 },
-    paper_bgcolor: paper,
-    plot_bgcolor: paper,
-    font: { color: fontColor },
-    xaxis: {
-      title: 't (s)',
-      ticks: 'outside',
-      tickfont:  { size: phone ? 10 : 12, color: axisColor },
-      titlefont: { size: phone ? 11 : 13, color: axisColor },
-      gridcolor: gridColor,
-      zerolinecolor: gridColor
-    },
-    yaxis: {
-      title: { text: yTitle, standoff: phone ? 4 : 8 },
-      titlefont: { size: phone ? 11 : 13, color: axisColor },
-      tickfont:  { size: phone ? 10 : 12, color: axisColor },
-      gridcolor: gridColor,
-      zerolinecolor: gridColor,
-      automargin: true
-    },
-    showlegend: false
+    margin:{t:16,r:phone?6:10,l:phone?34:50,b:phone?26:40},
+    paper_bgcolor:paper,plot_bgcolor:paper,font:{color:fontColor},
+    xaxis:{title:'t (s)',ticks:'outside',
+      tickfont:{size:phone?10:12,color:axisColor},
+      titlefont:{size:phone?11:13,color:axisColor},
+      gridcolor:gridColor,zerolinecolor:gridColor},
+    yaxis:{title:{text:yTitle,standoff:phone?4:8},
+      titlefont:{size:phone?11:13,color:axisColor},
+      tickfont:{size:phone?10:12,color:axisColor},
+      gridcolor:gridColor,zerolinecolor:gridColor,automargin:true},
+    showlegend:false
   };
 }
-function traceStyle(index) {
-  const dark = resolvedTheme() === 'dark';
-  const lightPalette = ['#6C5CE7', '#00BFA6', '#FF7A59'];
-  const darkPalette  = ['#B2A4FF', '#6EE7B7', '#FCA5A5'];
-  return { line: { color: (dark ? darkPalette : lightPalette)[index], width: 2 } };
+function traceStyle(idx){
+  const dark=resolvedTheme()==='dark';
+  const light=['#6C5CE7','#00BFA6','#FF7A59'];
+  const darkc=['#B2A4FF','#6EE7B7','#FCA5A5'];
+  return {line:{color:(dark?darkc:light)[idx],width:2}};
 }
 
-/* ---------- per-chart state ---------- */
-const charts = {
-  chart_v: { id: 'chart_v', y: 'V', idx: 0, autoFollow: true, lastRange: null },
-  chart_i: { id: 'chart_i', y: 'A', idx: 1, autoFollow: true, lastRange: null },
-  chart_p: { id: 'chart_p', y: 'W', idx: 2, autoFollow: true, lastRange: null },
+/* ---------- state ---------- */
+const charts={
+  chart_v:{id:'chart_v',y:'V',idx:0,autoFollow:true,lastRange:null},
+  chart_i:{id:'chart_i',y:'A',idx:1,autoFollow:true,lastRange:null},
+  chart_p:{id:'chart_p',y:'W',idx:2,autoFollow:true,lastRange:null},
 };
 
+function setFollowUI(cfg){
+  const btn=document.querySelector(`.follow-btn[data-chart="${cfg.id}"]`);
+  if(!btn) return;
+  btn.textContent=`Follow Live: ${cfg.autoFollow?'On':'Off'}`;
+  if(cfg.autoFollow) btn.classList.add('primary'); else btn.classList.remove('primary');
+}
+function setFollowAllUI(){
+  const allBtn=document.getElementById('followAllBtn');
+  if(!allBtn) return;
+  const allOn=Object.values(charts).every(c=>c.autoFollow);
+  allBtn.textContent=`Follow Live (All): ${allOn?'On':'Off'}`;
+  if(allOn) allBtn.classList.add('primary'); else allBtn.classList.remove('primary');
+}
+
+/* ---------- helpers ---------- */
+function getLatestX(cfg){
+  const el=document.getElementById(cfg.id);
+  const d=el && el.data && el.data[0] && el.data[0].x;
+  if(!d || !d.length) return null;
+  return d[d.length-1];
+}
+const PLOT_CONFIG = {
+  responsive:true, displaylogo:false, doubleClick:false, showTips:false,
+  modeBarButtonsToRemove:['autoScale2d','resetScale2d']
+};
+
+/** Force default view using Plotly.react (avoids race with streaming):
+ *  X: last 60s window around latest point (if any) else autorange
+ *  Y: autorange
+ *  Does NOT change cfg.autoFollow.
+ */
+function resetToDefault(cfg, seconds=60){
+  const el=document.getElementById(cfg.id);
+  // clone current data (keep the streaming trace)
+  const data = (el.data || []).map(tr => ({...tr}));
+  const layout = chartLayout(cfg.y);
+
+  const xmax = getLatestX(cfg);
+  if (xmax != null) {
+    layout.xaxis = {...(layout.xaxis||{}), range:[xmax-seconds, xmax]};
+  } else {
+    layout.xaxis = {...(layout.xaxis||{}), autorange:true};
+  }
+  layout.yaxis = {...(layout.yaxis||{}), autorange:true};
+
+  return Plotly.react(el, data, layout, PLOT_CONFIG).then(()=>{
+    if (cfg.autoFollow) cfg.lastRange=null;
+    else if (layout.xaxis && layout.xaxis.range) cfg.lastRange = layout.xaxis.range.slice();
+  });
+}
+
 /* ---------- init ---------- */
-function initChart(cfg) {
-  Plotly.newPlot(
-    cfg.id,
-    [{ x: [], y: [], mode: 'lines', ...traceStyle(cfg.idx) }],
+function initChart(cfg){
+  Plotly.newPlot(cfg.id,
+    [{x:[],y:[],mode:'lines',...traceStyle(cfg.idx)}],
     chartLayout(cfg.y),
-    { responsive: true, displaylogo: false }
+    PLOT_CONFIG
   );
-  // Listen for user zoom/pan
-  const el = document.getElementById(cfg.id);
-  el.addEventListener('plotly_relayout', (ev) => {
-    // If user set a range, stop auto-follow and remember it
-    const hasRange =
-      ev['xaxis.range[0]'] !== undefined || ev['xaxis.range[1]'] !== undefined ||
-      (ev['xaxis.range'] && ev['xaxis.range'].length === 2);
+  const el=document.getElementById(cfg.id);
 
-    if (hasRange) {
-      cfg.autoFollow = false;
-      // Pull current range from Plotly so we always have the actual numbers
-      const gd = el._fullLayout;
-      const r0 = (gd.xaxis && gd.xaxis.range) ? gd.xaxis.range[0] : undefined;
-      const r1 = (gd.xaxis && gd.xaxis.range) ? gd.xaxis.range[1] : undefined;
-      if (r0 !== undefined && r1 !== undefined) cfg.lastRange = [r0, r1];
-      return;
-    }
-
-    // Double-click (autorange true) should turn auto-follow back on
-    if (ev['xaxis.autorange'] === true) {
-      cfg.autoFollow = true;
-      cfg.lastRange = null;
+  // detect zoom/pan (desktop + mobile)
+  el.addEventListener('plotly_relayout',ev=>{
+    const e=ev.detail||ev;
+    const hasRange=e['xaxis.range[0]']!==undefined||e['xaxis.range[1]']!==undefined||
+                   (e['xaxis.range'] && e['xaxis.range'].length===2);
+    if(hasRange){
+      cfg.autoFollow=false;
+      const fl=el._fullLayout;
+      if(fl.xaxis&&fl.xaxis.range) cfg.lastRange=[fl.xaxis.range[0],fl.xaxis.range[1]];
+      setFollowUI(cfg); setFollowAllUI();
     }
   });
+  el.addEventListener('plotly_relayouting',()=>{
+    cfg.autoFollow=false; setFollowUI(cfg); setFollowAllUI();
+  });
+
+  // buttons
+  const followBtn=document.querySelector(`.follow-btn[data-chart="${cfg.id}"]`);
+  const resetBtn=document.querySelector(`button[data-reset="${cfg.id}"]`);
+
+  if(followBtn){
+    followBtn.addEventListener('click',()=>{
+      cfg.autoFollow=!cfg.autoFollow;
+      if(cfg.autoFollow){ cfg.lastRange=null; resetToDefault(cfg); } // snap to live
+      setFollowUI(cfg); setFollowAllUI();
+    });
+  }
+  if(resetBtn){
+    resetBtn.addEventListener('click',()=>{ resetToDefault(cfg); }); // no change to follow state
+  }
+
+  setFollowUI(cfg);
 }
 
 Object.values(charts).forEach(initChart);
 
+/* ---------- Global Follow ---------- */
+(function(){
+  const btn=document.getElementById('followAllBtn');
+  if(!btn) return;
+  btn.addEventListener('click',()=>{
+    const anyOff=Object.values(charts).some(c=>!c.autoFollow);
+    const turnOn=anyOff;
+    for(const c of Object.values(charts)){
+      c.autoFollow=turnOn;
+      if(turnOn){ c.lastRange=null; resetToDefault(c); }
+      setFollowUI(c);
+    }
+    setFollowAllUI();
+  });
+  setFollowAllUI();
+})();
+
 /* ---------- update stream ---------- */
-const vEl = document.getElementById('v');
-const iEl = document.getElementById('i');
-const pEl = document.getElementById('p');
-
-const es = new EventSource('/api/stream');
-es.onmessage = (ev) => {
-  const m = JSON.parse(ev.data.replace(/'/g,'"'));
-  const t = m.ts || (m.t_ms ? m.t_ms/1000 : Date.now()/1000);
-
-  if (vEl && iEl && pEl) {
-    vEl.textContent = `${m.Vrms_V.toFixed(2)} V`;
-    iEl.textContent = `${m.Irms_A.toFixed(3)} A`;
-    pEl.textContent = `${m.Pavg_W.toFixed(2)} W`;
+const vEl=document.getElementById('v');
+const iEl=document.getElementById('i');
+const pEl=document.getElementById('p');
+const es=new EventSource('/api/stream');
+es.onmessage=ev=>{
+  const m=JSON.parse(ev.data.replace(/'/g,'"'));
+  const t=m.ts||(m.t_ms?m.t_ms/1000:Date.now()/1000);
+  if(vEl&&iEl&&pEl){
+    vEl.textContent=`${m.Vrms_V.toFixed(2)} V`;
+    iEl.textContent=`${m.Irms_A.toFixed(3)} A`;
+    pEl.textContent=`${m.Pavg_W.toFixed(2)} W`;
   }
+  Plotly.extendTraces('chart_v',{x:[[t]],y:[[m.Vrms_V]]},[0]);
+  Plotly.extendTraces('chart_i',{x:[[t]],y:[[m.Irms_A]]},[0]);
+  Plotly.extendTraces('chart_p',{x:[[t]],y:[[m.Pavg_W]]},[0]);
 
-  // Append points
-  Plotly.extendTraces('chart_v', {x:[[t]], y:[[m.Vrms_V]]}, [0]);
-  Plotly.extendTraces('chart_i', {x:[[t]], y:[[m.Irms_A]]}, [0]);
-  Plotly.extendTraces('chart_p', {x:[[t]], y:[[m.Pavg_W]]}, [0]);
-
-  // Respect user zoom: only auto-scroll when autoFollow is true
-  const followWindow = 60; // seconds
-  const cV = charts.chart_v, cI = charts.chart_i, cP = charts.chart_p;
-
-  if (cV.autoFollow) Plotly.relayout('chart_v', {'xaxis.range':[t-followWindow, t]});
-  if (cI.autoFollow) Plotly.relayout('chart_i', {'xaxis.range':[t-followWindow, t]});
-  if (cP.autoFollow) Plotly.relayout('chart_p', {'xaxis.range':[t-followWindow, t]});
+  // Slide live window only if autoFollow is ON
+  const followWindow=60;
+  for(const key of Object.keys(charts)){
+    const cfg=charts[key];
+    if(cfg.autoFollow){
+      Plotly.relayout(cfg.id,{'xaxis.range':[t-followWindow,t]});
+    }
+  }
 };
 
-/* ---------- react to theme/resize without breaking zoom ---------- */
-function restyleCharts(preserveRange = true) {
-  for (const key of Object.keys(charts)) {
-    const cfg = charts[key];
-    const el = document.getElementById(cfg.id);
-    if (!el) continue;
-
-    // Re-apply layout (colors, margins)
-    const layout = chartLayout(cfg.y);
-
-    // Preserve current range if user is zoomed and we want to preserve
-    if (preserveRange && !cfg.autoFollow) {
-      // Prefer Plotly's current range
-      const gd = el._fullLayout;
-      const r0 = (gd.xaxis && gd.xaxis.range) ? gd.xaxis.range[0] : (cfg.lastRange && cfg.lastRange[0]);
-      const r1 = (gd.xaxis && gd.xaxis.range) ? gd.xaxis.range[1] : (cfg.lastRange && cfg.lastRange[1]);
-      if (r0 !== undefined && r1 !== undefined) {
-        layout.xaxis = layout.xaxis || {};
-        layout.xaxis.range = [r0, r1];
-        cfg.lastRange = [r0, r1];
-      }
+/* ---------- restyle on theme/resize ---------- */
+function restyleCharts(preserveRange=true){
+  for(const key of Object.keys(charts)){
+    const cfg=charts[key];
+    const el=document.getElementById(cfg.id); if(!el) continue;
+    const layout=chartLayout(cfg.y);
+    if(preserveRange&&!cfg.autoFollow&&cfg.lastRange){
+      layout.xaxis=layout.xaxis||{}; layout.xaxis.range=cfg.lastRange.slice();
     }
-
-    Plotly.relayout(cfg.id, layout);
-    Plotly.restyle(cfg.id, traceStyle(cfg.idx), [0]);
+    Plotly.react(el, el.data.map(tr=>({...tr})), layout, PLOT_CONFIG);
   }
 }
-
 let resizeTimer;
-window.addEventListener('resize', () => {
+window.addEventListener('resize',()=>{
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => restyleCharts(true), 100);
+  resizeTimer=setTimeout(()=>restyleCharts(true),100);
 });
-
-// Theme change from settings/system
-window.addEventListener('themechange', () => restyleCharts(true));
+window.addEventListener('themechange',()=>restyleCharts(true));

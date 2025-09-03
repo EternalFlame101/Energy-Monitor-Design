@@ -9,11 +9,40 @@
     <div class="metric"><span>Pavg</span><div id="p">–</div></div>
   </div>
 
-  <!-- vertical spacing between charts -->
+  <!-- Global controls -->
+  <div class="card" style="margin-bottom:20px;">
+    <div class="row-actions right">
+      <button class="btn sm" id="followAllBtn">Follow Live (All): On</button>
+    </div>
+    <p class="help" style="margin:8px 0 0">
+      Pinch/drag to explore; press Reset Zoom on any chart to quickly reframe.
+    </p>
+  </div>
+
   <div class="stack">
-    <div class="card"><div id="chart_v" class="chart"></div></div>
-    <div class="card"><div id="chart_i" class="chart"></div></div>
-    <div class="card"><div id="chart_p" class="chart"></div></div>
+    <div class="card">
+      <div class="row-actions right">
+        <button class="btn sm follow-btn" data-chart="chart_v">Follow Live: On</button>
+        <button class="btn sm" data-reset="chart_v">Reset Zoom</button>
+      </div>
+      <div id="chart_v" class="chart"></div>
+    </div>
+
+    <div class="card">
+      <div class="row-actions right">
+        <button class="btn sm follow-btn" data-chart="chart_i">Follow Live: On</button>
+        <button class="btn sm" data-reset="chart_i">Reset Zoom</button>
+      </div>
+      <div id="chart_i" class="chart"></div>
+    </div>
+
+    <div class="card">
+      <div class="row-actions right">
+        <button class="btn sm follow-btn" data-chart="chart_p">Follow Live: On</button>
+        <button class="btn sm" data-reset="chart_p">Reset Zoom</button>
+      </div>
+      <div id="chart_p" class="chart"></div>
+    </div>
   </div>
 {% endblock %}
 {% block scripts %}

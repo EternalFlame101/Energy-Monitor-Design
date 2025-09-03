@@ -53,7 +53,6 @@ body {
   background:var(--bg);
   color:var(--fg);
   overflow-x: hidden;
-  /* Smooth color transitions, but respect reduced motion */
   transition: background-color .2s linear, color .2s linear;
 }
 @media (prefers-reduced-motion: reduce){
@@ -69,7 +68,7 @@ body {
   align-items:center;
   justify-content:space-between;
   padding:12px 20px;
-  position: relative; /* for mobile overlay positioning */
+  position: relative;
 }
 .brand a { color:var(--header-fg); text-decoration:none; font-weight:700; }
 
@@ -90,7 +89,7 @@ body {
 .container {
   max-width:1200px;
   margin:0 auto;
-  padding:20px; /* desktop default */
+  padding:20px;
 }
 
 /* Layout helpers */
@@ -118,6 +117,7 @@ body {
 .table th, .table td { border-bottom:1px solid var(--border); padding:8px 10px; text-align:left; }
 
 .row-actions { display:flex; gap:10px; align-items:center; }
+.row-actions.right { justify-content: flex-end; }
 
 /* Buttons */
 .btn {
@@ -133,13 +133,12 @@ body {
 }
 .btn:hover { background: var(--btn-hover); }
 .btn:active { transform: translateY(1px); }
-.btn.primary {
-  background:var(--brand);
-  color:#0e0f12;
-  border-color:var(--brand);
-}
+.btn.primary { background:var(--brand); color:#0e0f12; border-color:var(--brand); }
 .btn.primary:hover { background: var(--brand-600); border-color: var(--brand-600); }
 .btn.primary:active { background: var(--brand-700); border-color: var(--brand-700); }
+
+/* Small buttons for chart controls */
+.btn.sm { padding:6px 10px; font-size:13px; border-radius:8px; }
 
 .help { color:var(--muted); font-size:13px; }
 
@@ -173,7 +172,7 @@ body {
 /* Utilities */
 .wb { word-break: break-word; }
 .mt-1{margin-top:.5rem} .mt-2{margin-top:1rem} .mt-3{margin-top:1.5rem}
-.stack { display:flex; flex-direction:column; gap:20px; } /* vertical spacing for charts */
+.stack { display:flex; flex-direction:column; gap:20px; }
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
 
 /* === Mobile nav & hamburger (overlay panel) === */
