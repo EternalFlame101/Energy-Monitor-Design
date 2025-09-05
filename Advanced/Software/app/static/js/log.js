@@ -1,33 +1,46 @@
-// app/static/js/log.js
-const tbody = document.querySelector('#log-table tbody');
-const MAX_ROWS = 200;
+// Hamburger menu + theme helper used by Settings
+(function(){
+  const btn = document.querySelector('[data-nav-toggle]');
+  const nav = document.querySelector('[data-site-nav]');
 
-function insertTop(row) {
-  if (tbody.firstChild) tbody.insertBefore(row, tbody.firstChild);
-  else tbody.appendChild(row);
-  while (tbody.rows.length > MAX_ROWS) tbody.deleteRow(-1);
-}
+  if (btn && nav) {
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!open));
+      nav.classList.toggle('open');
+    });
+    document.addEventListener('click', (e) => {
+      if (!nav.classList.contains('open')) return;
+      if (!e.target.closest('.header')) {
+        nav.classList.remove('open');
+        btn.setAttribute('aria-expanded','false');
+      }
+    });
+  }
 
-const es = new EventSource('/api/stream');
-es.onmessage = (ev) => {
-  const m = JSON.parse(ev.data.replace(/'/g,'"'));
-  const tr = document.createElement('tr');
-  const ts = new Date((m.ts || Date.now()/1000) * 1000).toLocaleTimeString();
+  // Expose a consistent theme setter for Settings
+  window.applyTheme = function(mode){
+    // mode: 'light' | 'dark' | 'system'
+    try { localStorage.setItem('theme', mode); } catch (_) {}
 
-  // Build cells with data-label so the CSS can render card layout on phones
-  [
-    ["Time", ts],
-    ["Device", m.device || "—"],
-    ["Seq", (m.seq ?? "—")],
-    ["Vrms (V)", (m.Vrms_V?.toFixed(2) ?? "—")],
-    ["Irms (A)", (m.Irms_A?.toFixed(3) ?? "—")],
-    ["Pavg (W)", (m.Pavg_W?.toFixed(2) ?? "—")]
-  ].forEach(([label, value]) => {
-    const td = document.createElement("td");
-    td.setAttribute("data-label", label);
-    td.textContent = value;
-    tr.appendChild(td);
-  });
+    const mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+    const resolved = (mode === 'system') ? (mq && mq.matches ? 'dark' : 'light') : mode;
 
-  insertTop(tr);
-};
+    document.documentElement.setAttribute('data-theme', resolved);
+    document.documentElement.style.colorScheme = resolved; // align UA controls
+
+    // Keep "system" synced on this page too
+    if (mode === 'system' && mq && !window.__themeSyncAttached) {
+      mq.addEventListener('change', (e) => {
+        const sysMode = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', sysMode);
+        document.documentElement.style.colorScheme = sysMode;
+        window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: sysMode, mode: 'system' } }));
+      });
+      window.__themeSyncAttached = true;
+    }
+
+    // Let charts and others restyle
+    window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: resolved, mode } }));
+  };
+})();

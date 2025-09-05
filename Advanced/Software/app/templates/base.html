@@ -1,8 +1,33 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+
+  <!-- THEME BOOTSTRAP: apply saved theme BEFORE CSS to avoid flash and persist across pages -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme') || 'system'; // 'light' | 'dark' | 'system'
+        var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+        function resolve(val){ return val === 'system' ? (mq && mq.matches ? 'dark' : 'light') : val; }
+        var resolved = resolve(saved);
+        document.documentElement.setAttribute('data-theme', resolved);
+        // hint UA widgets
+        document.documentElement.style.colorScheme = resolved;
+
+        // keep in sync if "system"
+        if (saved === 'system' && mq) {
+          mq.addEventListener('change', function(e){
+            var mode = e.matches ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', mode);
+            document.documentElement.style.colorScheme = mode;
+          });
+        }
+      } catch (_) {}
+    })();
+  </script>
+
   <title>{{ title or "Current & Voltage Dashboard" }}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
   {% block extra_head %}{% endblock %}
@@ -27,6 +52,7 @@
     {% block content %}{% endblock %}
   </main>
 
+  <!-- global UI helpers (hamburger + theme API) -->
   <script src="{{ url_for('static', filename='js/nav.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
