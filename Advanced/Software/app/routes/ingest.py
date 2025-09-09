@@ -31,15 +31,22 @@ def ingest():
 
     # Arrays (can be different lengths)
     def ensure_num_list(x):
-        if not isinstance(x, list): return []
+        if isinstance(x, list):
+            iterable = x
+        elif isinstance(x, str):
+            # split comma/space separated string
+            iterable = [p.strip() for p in x.replace(";", ",").split(",") if p.strip()]
+        else:
+            return []
+
         out = []
-        for v in x:
+        for v in iterable:
             try:
                 out.append(float(v))
             except (TypeError, ValueError):
-                # skip bad entries
-                pass
+                pass  # skip bad entries
         return out
+
 
     voltage_points = ensure_num_list(data.get("voltagePoints", []))
     current_points = ensure_num_list(data.get("currentPoints", []))

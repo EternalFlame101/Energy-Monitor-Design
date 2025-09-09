@@ -42,15 +42,14 @@ void getWifiStatus(){
 
 void sendJSONReading(int seq, int vrms_mV, int irms_mA, int pavg_cW,
      const char* voltagePoints, const char* currentPoints, 
-     const char* powerPoints, const char* time,
-     const char* server, const char* apiKey){
+     const char* powerPoints, const char* timePoints,
+     const char* server, const char* apiKey) {
 
     if (WiFi.status() != WL_CONNECTED) {
         Serial.println("WiFi not connected!");
         return;
     }
 
-    // Create root JSON object
     cJSON *root = cJSON_CreateObject();
     if (!root) return;
 
@@ -60,20 +59,18 @@ void sendJSONReading(int seq, int vrms_mV, int irms_mA, int pavg_cW,
     cJSON_AddNumberToObject(root, "irms_mA", irms_mA);
     cJSON_AddNumberToObject(root, "pavg_cW", pavg_cW);
 
-    // --- Add arrays ---
-    cJSON *vArr = cJSON_CreateIntArray((int*)nullptr, 0); // placeholder
-    cJSON *iArr = cJSON_CreateIntArray((int*)nullptr, 0);
-    cJSON *pArr = cJSON_CreateIntArray((int*)nullptr, 0);
-    cJSON *tArr = cJSON_CreateIntArray((int*)nullptr, 0);
+    // Create empty arrays
+    cJSON *vArr = cJSON_CreateArray();
+    cJSON *iArr = cJSON_CreateArray();
+    cJSON *pArr = cJSON_CreateArray();
+    cJSON *tArr = cJSON_CreateArray();
 
-    // Helper to parse CSV strings into cJSON array
     auto parseCSV = [](const char* str, cJSON* arr) {
-        char buf[128];
+        char buf[256];
         strncpy(buf, str, sizeof(buf));
         buf[sizeof(buf)-1] = '\0';
         char* token = strtok(buf, ",");
         while (token) {
-            cJSON_AddNumberToObject(arr, "", atoi(token)); // use AddItemToArray instead
             cJSON_AddItemToArray(arr, cJSON_CreateNumber(atoi(token)));
             token = strtok(NULL, ",");
         }
@@ -82,16 +79,17 @@ void sendJSONReading(int seq, int vrms_mV, int irms_mA, int pavg_cW,
     parseCSV(voltagePoints, vArr);
     parseCSV(currentPoints, iArr);
     parseCSV(powerPoints, pArr);
-    parseCSV(time, tArr);
+    parseCSV(timePoints, tArr);
 
     cJSON_AddItemToObject(root, "voltagePoints", vArr);
     cJSON_AddItemToObject(root, "currentPoints", iArr);
     cJSON_AddItemToObject(root, "powerPoints", pArr);
-    cJSON_AddItemToObject(root, "time", tArr);
+    cJSON_AddItemToObject(root, "timePoints", tArr);
 
     char *jsonString = cJSON_PrintUnformatted(root);
+    Serial.println("DEBUG JSON payload:");
+    //Serial.println(jsonString);
 
-    // Send HTTP POST
     HTTPClient http;
     http.begin(server);
     http.addHeader("Content-Type", "application/json");
@@ -99,15 +97,14 @@ void sendJSONReading(int seq, int vrms_mV, int irms_mA, int pavg_cW,
 
     int httpCode = http.POST(jsonString);
     if (httpCode > 0) {
-        Serial.print("POST response: ");
-        Serial.println(httpCode);
+        Serial.printf("POST response: %d\n", httpCode);
         Serial.println(http.getString());
     } else {
-        Serial.print("POST failed: ");
-        Serial.println(httpCode);
+        Serial.printf("POST failed: %d\n", httpCode);
     }
 
     http.end();
     free(jsonString);
     cJSON_Delete(root);
 }
+
