@@ -5,6 +5,24 @@
 function isPhone(){ return window.matchMedia('(max-width:480px)').matches; }
 function resolvedTheme(){ return (document.documentElement.getAttribute('data-theme') === 'dark') ? 'dark':'light'; }
 
+// ---------- sampling defaults (used if no timePoints array is provided) ----------
+const DEFAULT_DT_VI_US = 208;  // Voltage/Current sample gap (≈4.8077 kHz)
+const DEFAULT_DT_P_US  = 104;  // Power sample gap (2× rate)
+
+// ---------- time helpers ----------
+function synthTime(n, dt_us){
+  const dt = dt_us / 1e6;
+  const t = new Array(n);
+  for(let k=0;k<n;k++) t[k] = k*dt;
+  return t;
+}
+function toNumArray(x){
+  if (Array.isArray(x)) return x.map(Number).filter(Number.isFinite);
+  if (typeof x === 'string') return x.split(',').map(s=>Number(s.trim())).filter(Number.isFinite);
+  return [];
+}
+function toFixedSafe(x, n){ return (typeof x === 'number' && isFinite(x)) ? x.toFixed(n) : '–'; }
+
 /* ---------- layout + style ---------- */
 function chartLayout(yTitle){
   const phone=isPhone();
@@ -101,7 +119,6 @@ function initChart(cfg){
   el.addEventListener('touchstart', () => {
     cfg.autoFollow=false;
     cfg.exploringUntil = Date.now() + 1200; // 1.2s grace to ignore stream snaps
-    // capture the current range as soon as possible
     const r = currentXRange(cfg);
     if (r) cfg.lastRange = r;
     setFollowUI(cfg); setFollowAllUI();
@@ -173,43 +190,86 @@ Object.values(charts).forEach(initChart);
   setFollowAllUI();
 })();
 
-/* ---------- update stream ---------- */
-const vEl = document.getElementById('v');
-const iEl = document.getElementById('i');
-const pEl = document.getElementById('p');
+/* ---------- update stream (SSE) ---------- */
+const vEl = document.getElementById('v') || document.getElementById('home_v');
+const iEl = document.getElementById('i') || document.getElementById('home_i');
+const pEl = document.getElementById('p') || document.getElementById('home_p');
 
 const es = new EventSource('/api/stream');
 
 es.onmessage = ev => {
   const m = JSON.parse(ev.data.replace(/'/g,'"'));
 
-  // Convert comma-separated strings into numeric arrays
-  const tArr = m.timePoints ? m.timePoints.split(',').map(Number) : [m.t_ms ? m.t_ms/1000 : Date.now()/1000];
-  const vArr = m.voltagePoints ? m.voltagePoints.split(',').map(Number) : [m.Vrms_V];
-  const iArr = m.currentPoints ? m.currentPoints.split(',').map(Number) : [m.Irms_A];
-  const pArr = m.powerPoints ? m.powerPoints.split(',').map(Number) : [m.Pavg_W];
+  // --- Big number labels (keep as Vrms/Irms/Pavg) ---
+  if (vEl) vEl.textContent = `${toFixedSafe(m.Vrms_V, 2)} V`;
+  if (iEl) iEl.textContent = `${toFixedSafe(m.Irms_A, 3)} A`;
+  if (pEl) pEl.textContent = `${toFixedSafe(m.Pavg_W, 2)} W`;
 
-  // Update latest readings
-  const lastIdx = tArr.length - 1;
-  if(vEl && iEl && pEl){
-    vEl.textContent = `${vArr[lastIdx].toFixed(2)} V`;
-    iEl.textContent = `${iArr[lastIdx].toFixed(3)} A`;
-    pEl.textContent = `${pArr[lastIdx].toFixed(2)} W`;
+  // --- Waveform arrays, accept arrays or CSV strings ---
+  const vArr = toNumArray(m.voltagePoints);
+  const iArr = toNumArray(m.currentPoints);
+  const pArr = toNumArray(m.powerPoints);
+  const tArr = toNumArray(m.timePoints); // optional common time base
+
+  // --- Build time bases (seconds) ---
+  // If timePoints matches a series length, use it; otherwise synthesize.
+  const tV = (tArr.length === vArr.length && vArr.length>0) ? tArr.slice(0,vArr.length)
+                                                           : synthTime(vArr.length, DEFAULT_DT_VI_US);
+  const tI = (tArr.length === iArr.length && iArr.length>0) ? tArr.slice(0,iArr.length)
+                                                           : synthTime(iArr.length, DEFAULT_DT_VI_US);
+
+  let tP;
+  if (tArr.length === pArr.length && pArr.length>0) {
+    tP = tArr.slice(0,pArr.length);
+  } else {
+    // If power is ~2× the V length, we still synthesize with the faster gap.
+    const dtP = DEFAULT_DT_P_US;
+    tP = synthTime(pArr.length, dtP);
   }
 
-  // Extend traces with arrays
-  Plotly.extendTraces('chart_v', {x:[tArr], y:[vArr]}, [0]);
-  Plotly.extendTraces('chart_i', {x:[tArr], y:[iArr]}, [0]);
-  Plotly.extendTraces('chart_p', {x:[tArr], y:[pArr]}, [0]);
+  // --- React (replace series each message) to avoid mismatched time offsets across chunks ---
+  if (document.getElementById('chart_v')) {
+    const layout = chartLayout('V');
+    // Preserve manual x-range if not following
+    const cfg = charts.chart_v;
+    const r = (!cfg.autoFollow && (currentXRange(cfg) || cfg.lastRange)) ? (currentXRange(cfg) || cfg.lastRange) : null;
+    if (r) layout.xaxis = {...layout.xaxis, range: r.slice()};
+    Plotly.react('chart_v', [{x:tV, y:vArr, mode:'lines', ...traceStyle(cfg.idx)}], layout, PLOT_CONFIG);
+  }
+  if (document.getElementById('chart_i')) {
+    const layout = chartLayout('A');
+    const cfg = charts.chart_i;
+    const r = (!cfg.autoFollow && (currentXRange(cfg) || cfg.lastRange)) ? (currentXRange(cfg) || cfg.lastRange) : null;
+    if (r) layout.xaxis = {...layout.xaxis, range: r.slice()};
+    Plotly.react('chart_i', [{x:tI, y:iArr, mode:'lines', ...traceStyle(cfg.idx)}], layout, PLOT_CONFIG);
+  }
+  if (document.getElementById('chart_p')) {
+    const layout = chartLayout('W');
+    const cfg = charts.chart_p;
+    const r = (!cfg.autoFollow && (currentXRange(cfg) || cfg.lastRange)) ? (currentXRange(cfg) || cfg.lastRange) : null;
+    if (r) layout.xaxis = {...layout.xaxis, range: r.slice()};
+    Plotly.react('chart_p', [{x:tP, y:pArr, mode:'lines', ...traceStyle(cfg.idx)}], layout, PLOT_CONFIG);
+  }
 
-  const followWindow = 60;
+  // --- Follow Live windowing (per-chart) ---
+  const followWindow = 60; // seconds
+  const lastT = {
+    chart_v: tV.length ? tV[tV.length-1] : null,
+    chart_i: tI.length ? tI[tI.length-1] : null,
+    chart_p: tP.length ? tP[tP.length-1] : null,
+  };
+
   for(const key of Object.keys(charts)){
     const cfg = charts[key];
 
+    // ignore while user is actively exploring (pinching/dragging)
     if (Date.now() < cfg.exploringUntil) continue;
 
+    const tMax = lastT[key];
+    if (tMax == null) continue;
+
     if(cfg.autoFollow){
-      Plotly.relayout(cfg.id, {'xaxis.range':[tArr[lastIdx]-followWindow, tArr[lastIdx]]});
+      Plotly.relayout(cfg.id, {'xaxis.range':[tMax - followWindow, tMax]});
     } else {
       if (!cfg.lastRange){
         const r = currentXRange(cfg);

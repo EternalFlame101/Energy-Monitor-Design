@@ -1,3 +1,4 @@
+# app/routes/ingest.py
 from flask import Blueprint, request, jsonify, current_app
 from ..services import storage
 from ..services.bus import bus
@@ -28,16 +29,22 @@ def ingest():
     except (KeyError, ValueError, TypeError):
         return "missing/invalid scalar fields", 400
 
-    # Validate & convert arrays
-    voltage_points = data.get("voltagePoints", [])
-    current_points = data.get("currentPoints", [])
-    power_points   = data.get("powerPoints", [])
-    time_points    = data.get("time", [])
+    # Arrays (can be different lengths)
+    def ensure_num_list(x):
+        if not isinstance(x, list): return []
+        out = []
+        for v in x:
+            try:
+                out.append(float(v))
+            except (TypeError, ValueError):
+                # skip bad entries
+                pass
+        return out
 
-    # Ensure all arrays have same length
-    lengths = [len(lst) for lst in [voltage_points, current_points, power_points, time_points]]
-    if lengths and len(set(lengths)) != 1:
-        return "arrays must all have the same length", 400
+    voltage_points = ensure_num_list(data.get("voltagePoints", []))
+    current_points = ensure_num_list(data.get("currentPoints", []))
+    power_points   = ensure_num_list(data.get("powerPoints", []))
+    time_points    = ensure_num_list(data.get("timePoints", data.get("time", [])))  # accept old key "time"
 
     msg = {
         "device": device,
