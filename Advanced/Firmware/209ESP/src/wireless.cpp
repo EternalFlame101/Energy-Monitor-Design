@@ -40,43 +40,11 @@ void getWifiStatus(){
     }
 }
 
-void sendJSONArray(int buffer[40], const char* server) {
-    if (WiFi.status() != WL_CONNECTED) {
-        Serial.println("WiFi not connected!");
-        return;
-    }
+void sendJSONReading(int seq, int vrms_mV, int irms_mA, int pavg_cW,
+     const char* voltagePoints, const char* currentPoints, 
+     const char* powerPoints, const char* time,
+     const char* server, const char* apiKey){
 
-    // Create JSON array
-    cJSON *jsonArray = cJSON_CreateArray();
-    for (int i = 0; i < 40; i++) {
-        cJSON_AddItemToArray(jsonArray, cJSON_CreateNumber(buffer[i]));
-    }
-
-    // Convert JSON to string
-    char* jsonString = cJSON_PrintUnformatted(jsonArray);
-
-    // Send HTTP POST
-    HTTPClient http;
-    http.begin(server);
-    http.addHeader("Content-Type", "application/json");
-
-    int httpResponseCode = http.POST(jsonString);
-    if (httpResponseCode > 0) {
-        Serial.print("HTTP Response code: ");
-        Serial.println(httpResponseCode);
-        Serial.println(http.getString());  // Optional: response body
-    } else {
-        Serial.print("Error on sending POST: ");
-        Serial.println(httpResponseCode);
-    }
-
-    // Cleanup
-    http.end();
-    free(jsonString);
-    cJSON_Delete(jsonArray);
-}
-
-void sendJSONReading(int seq, int vrms_mV, int irms_mA, int pavg_cW, int t_ms, const char* server, const char* apiKey) {
     if (WiFi.status() != WL_CONNECTED) {
         Serial.println("WiFi not connected!");
         return;
@@ -86,12 +54,40 @@ void sendJSONReading(int seq, int vrms_mV, int irms_mA, int pavg_cW, int t_ms, c
     cJSON *root = cJSON_CreateObject();
     if (!root) return;
 
-    cJSON_AddStringToObject(root, "device", "esp32-1");  // change device ID
+    cJSON_AddStringToObject(root, "device", "esp32-1");  
     cJSON_AddNumberToObject(root, "seq", seq);
     cJSON_AddNumberToObject(root, "vrms_mV", vrms_mV);
     cJSON_AddNumberToObject(root, "irms_mA", irms_mA);
     cJSON_AddNumberToObject(root, "pavg_cW", pavg_cW);
-    cJSON_AddNumberToObject(root, "t_ms", t_ms);
+
+    // --- Add arrays ---
+    cJSON *vArr = cJSON_CreateIntArray((int*)nullptr, 0); // placeholder
+    cJSON *iArr = cJSON_CreateIntArray((int*)nullptr, 0);
+    cJSON *pArr = cJSON_CreateIntArray((int*)nullptr, 0);
+    cJSON *tArr = cJSON_CreateIntArray((int*)nullptr, 0);
+
+    // Helper to parse CSV strings into cJSON array
+    auto parseCSV = [](const char* str, cJSON* arr) {
+        char buf[128];
+        strncpy(buf, str, sizeof(buf));
+        buf[sizeof(buf)-1] = '\0';
+        char* token = strtok(buf, ",");
+        while (token) {
+            cJSON_AddNumberToObject(arr, "", atoi(token)); // use AddItemToArray instead
+            cJSON_AddItemToArray(arr, cJSON_CreateNumber(atoi(token)));
+            token = strtok(NULL, ",");
+        }
+    };
+
+    parseCSV(voltagePoints, vArr);
+    parseCSV(currentPoints, iArr);
+    parseCSV(powerPoints, pArr);
+    parseCSV(time, tArr);
+
+    cJSON_AddItemToObject(root, "voltagePoints", vArr);
+    cJSON_AddItemToObject(root, "currentPoints", iArr);
+    cJSON_AddItemToObject(root, "powerPoints", pArr);
+    cJSON_AddItemToObject(root, "time", tArr);
 
     char *jsonString = cJSON_PrintUnformatted(root);
 
@@ -99,7 +95,7 @@ void sendJSONReading(int seq, int vrms_mV, int irms_mA, int pavg_cW, int t_ms, c
     HTTPClient http;
     http.begin(server);
     http.addHeader("Content-Type", "application/json");
-    http.addHeader("X-Auth", apiKey);  // match Flask header
+    http.addHeader("X-Auth", apiKey);
 
     int httpCode = http.POST(jsonString);
     if (httpCode > 0) {

@@ -12,9 +12,10 @@ void connectWifi(const char* ssid, const char* password);
 
 void getWifiStatus();
 
-void sendJSON(int buffer[40]);
-
-void sendJSONReading(int seq, int vrms_mV, int irms_mA, int pavg_cW, int t_ms, const char* server, const char* apiKey);
+void sendJSONReading(int seq, int vrms_mV, int irms_mA, int pavg_cW,
+     const char* voltagePoints, const char* currentPoints,
+     const char* powerPoints, const char* time,
+     const char* server, const char* apiKey);
 
 void recieveUART(); // to be implemented later
 

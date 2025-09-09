@@ -17,7 +17,7 @@ def ingest():
     if not data:
         return "bad json", 400
 
-    # Validate & convert
+    # Validate & convert scalars
     try:
         device   = str(data["device"])
         seq      = int(data["seq"])
@@ -26,7 +26,18 @@ def ingest():
         pavg_cW  = int(data["pavg_cW"])
         t_ms     = int(data.get("t_ms")) if "t_ms" in data else None
     except (KeyError, ValueError, TypeError):
-        return "missing/invalid fields", 400
+        return "missing/invalid scalar fields", 400
+
+    # Validate & convert arrays
+    voltage_points = data.get("voltagePoints", [])
+    current_points = data.get("currentPoints", [])
+    power_points   = data.get("powerPoints", [])
+    time_points    = data.get("time", [])
+
+    # Ensure all arrays have same length
+    lengths = [len(lst) for lst in [voltage_points, current_points, power_points, time_points]]
+    if lengths and len(set(lengths)) != 1:
+        return "arrays must all have the same length", 400
 
     msg = {
         "device": device,
@@ -36,6 +47,10 @@ def ingest():
         "Pavg_W": pavg_cW / 100.0,
         "t_ms": t_ms if t_ms is not None else 0,
         "ts": time.time(),
+        "voltagePoints": voltage_points,
+        "currentPoints": current_points,
+        "powerPoints": power_points,
+        "timePoints": time_points
     }
 
     # 1) append to today's NDJSON

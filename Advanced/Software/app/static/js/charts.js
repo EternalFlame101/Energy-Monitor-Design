@@ -174,34 +174,44 @@ Object.values(charts).forEach(initChart);
 })();
 
 /* ---------- update stream ---------- */
-const vEl=document.getElementById('v');
-const iEl=document.getElementById('i');
-const pEl=document.getElementById('p');
-const es=new EventSource('/api/stream');
-es.onmessage=ev=>{
-  const m=JSON.parse(ev.data.replace(/'/g,'"'));
-  const t=m.ts||(m.t_ms?m.t_ms/1000:Date.now()/1000);
-  if(vEl&&iEl&&pEl){
-    vEl.textContent=`${m.Vrms_V.toFixed(2)} V`;
-    iEl.textContent=`${m.Irms_A.toFixed(3)} A`;
-    pEl.textContent=`${m.Pavg_W.toFixed(2)} W`;
+const vEl = document.getElementById('v');
+const iEl = document.getElementById('i');
+const pEl = document.getElementById('p');
+
+const es = new EventSource('/api/stream');
+
+es.onmessage = ev => {
+  const m = JSON.parse(ev.data.replace(/'/g,'"'));
+
+  // Convert comma-separated strings into numeric arrays
+  const tArr = m.timePoints ? m.timePoints.split(',').map(Number) : [m.t_ms ? m.t_ms/1000 : Date.now()/1000];
+  const vArr = m.voltagePoints ? m.voltagePoints.split(',').map(Number) : [m.Vrms_V];
+  const iArr = m.currentPoints ? m.currentPoints.split(',').map(Number) : [m.Irms_A];
+  const pArr = m.powerPoints ? m.powerPoints.split(',').map(Number) : [m.Pavg_W];
+
+  // Update latest readings
+  const lastIdx = tArr.length - 1;
+  if(vEl && iEl && pEl){
+    vEl.textContent = `${vArr[lastIdx].toFixed(2)} V`;
+    iEl.textContent = `${iArr[lastIdx].toFixed(3)} A`;
+    pEl.textContent = `${pArr[lastIdx].toFixed(2)} W`;
   }
-  Plotly.extendTraces('chart_v',{x:[[t]],y:[[m.Vrms_V]]},[0]);
-  Plotly.extendTraces('chart_i',{x:[[t]],y:[[m.Irms_A]]},[0]);
-  Plotly.extendTraces('chart_p',{x:[[t]],y:[[m.Pavg_W]]},[0]);
 
-  const followWindow=60;
+  // Extend traces with arrays
+  Plotly.extendTraces('chart_v', {x:[tArr], y:[vArr]}, [0]);
+  Plotly.extendTraces('chart_i', {x:[tArr], y:[iArr]}, [0]);
+  Plotly.extendTraces('chart_p', {x:[tArr], y:[pArr]}, [0]);
+
+  const followWindow = 60;
   for(const key of Object.keys(charts)){
-    const cfg=charts[key];
+    const cfg = charts[key];
 
-    // If user is exploring (recent touch/drag), don't try to slide the window yet.
     if (Date.now() < cfg.exploringUntil) continue;
 
     if(cfg.autoFollow){
-      Plotly.relayout(cfg.id,{'xaxis.range':[t-followWindow,t]});
+      Plotly.relayout(cfg.id, {'xaxis.range':[tArr[lastIdx]-followWindow, tArr[lastIdx]]});
     } else {
-      // Persist user's view: refresh our cache from the live layout if needed
-      if (!cfg.lastRange) {
+      if (!cfg.lastRange){
         const r = currentXRange(cfg);
         if (r) cfg.lastRange = r;
       }
