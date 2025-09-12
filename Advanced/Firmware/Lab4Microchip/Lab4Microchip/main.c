@@ -26,17 +26,17 @@ int main(void)
     sei();
 
     /* ----------------------------- Buffers ----------------------------- */
-    int16_t adc0_values[NUMBER_OF_SAMPLES];
-    int16_t adc1_values[NUMBER_OF_SAMPLES];
+    uint16_t adc0_values[NUMBER_OF_SAMPLES];
+    uint16_t adc1_values[NUMBER_OF_SAMPLES];
 
     int32_t voltage_values[NUMBER_OF_SAMPLES];
     int32_t current_values[NUMBER_OF_SAMPLES];
 
-    int32_t voltage_half_values[NUMBER_OF_SAMPLES];
-    int32_t current_half_values[NUMBER_OF_SAMPLES];
-
     int32_t voltage_ac_values[NUMBER_OF_SAMPLES];
     int32_t current_load_values[NUMBER_OF_SAMPLES];
+	
+	int32_t voltage_half_values[NUMBER_OF_SAMPLES];
+	int32_t current_half_values[NUMBER_OF_SAMPLES];
 
     int32_t voltage_ac_riemann_sum_values[NUMBER_OF_SAMPLES];
     int32_t current_load_riemann_sum_values[NUMBER_OF_SAMPLES];

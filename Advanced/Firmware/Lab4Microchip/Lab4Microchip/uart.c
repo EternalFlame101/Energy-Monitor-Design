@@ -52,7 +52,7 @@ void usart_transmit_string(const char *str)
 }
 
 /* Helper function to send an array of numbers (comma separated) */
-void usart_transmit_array(int64_t *data_array, int8_t length)
+void usart_transmit_array(int32_t *data_array, int8_t length)
 {
 	for (int8_t i = 0; i < length; i++) {
 		usart_extract_and_transmit_number(data_array[i]);
@@ -63,7 +63,7 @@ void usart_transmit_array(int64_t *data_array, int8_t length)
 }
 
 /* ------------------------- Send Full Data (Array) ------------------- */
-void uart_transmit_array_json(int64_t *samples)
+void uart_transmit_array_json(int32_t *samples)
 {
 	// Transmit the array as a comma-separated list
 	usart_transmit_array(samples, NUMBER_OF_SAMPLES);

@@ -61,14 +61,14 @@ void usart_transmit_newline(void);
  *
  * @param voltage_samples Array of voltage samples (40 points).
  */
-void usart_transmit_array(int64_t *data_array, int8_t length);
+void usart_transmit_array(int32_t *data_array, int8_t length);
 
 /**
  * @brief Send full array of data (voltage, current, or power) as comma-separated values.
  *
  * @param samples Array of voltage, current, or power samples.
  */
-void uart_transmit_array_json(int64_t *samples);
+void uart_transmit_array_json(int32_t *samples);
 
 /**
  * @brief Send a single value (e.g., RMS or average) as a comma-separated value.

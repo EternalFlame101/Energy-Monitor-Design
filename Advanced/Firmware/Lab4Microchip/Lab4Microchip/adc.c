@@ -103,7 +103,7 @@ ISR(ADC_vect) {
 
 /* =============================== Utilities ============================== */
 
-void adc_convert_mv(int16_t adc_values[], int32_t values[], int8_t index) {
+void adc_convert_mv(uint16_t adc_values[], int32_t values[], int8_t index) {
     values[index] = (adc_values[index] * (int32_t)(VOLTAGE_REFERENCE_MV)) / MAX_VALUE_RANGE;
 }
 
@@ -160,7 +160,7 @@ int64_t get_rms_voltage(int32_t voltage_ac_riemann_sum_values[]) {
     int64_t rms_voltage = 0;
 
     for (int i = 0; i < NUMBER_OF_SAMPLES; i++) {
-        rms_voltage = rms_voltage + voltage_ac_riemann_sum_values[i];
+        rms_voltage = rms_voltage + (int64_t)voltage_ac_riemann_sum_values[i];
     }
 
     rms_voltage = integer_square_root(rms_voltage / NUMBER_OF_SAMPLES) / VOLTAGE_FORMATTING_SCALER;

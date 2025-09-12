@@ -59,7 +59,7 @@ extern volatile uint8_t  adc_pair_ready;
  * @param index Index of sample to convert.
  * @return void
  */
-void adc_convert_mv(int16_t adc_values[], int32_t values[], int8_t index);
+void adc_convert_mv(uint16_t adc_values[], int32_t values[], int8_t index);
 
 /**
  * @brief Removes the DC offset from an ADC sample.
