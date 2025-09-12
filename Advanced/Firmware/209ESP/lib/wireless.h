@@ -6,6 +6,18 @@
 #include <HTTPClient.h>
 #include "cJSON.h"
 
+#define MAX_POINTS_LEN 4096
+
+struct UARTReading {
+    int vrms_mV;
+    int irms_mA;
+    int pavg_cW;
+    char voltagePoints[MAX_POINTS_LEN];
+    char currentPoints[MAX_POINTS_LEN];
+    char powerPoints[MAX_POINTS_LEN];
+    char timePoints[MAX_POINTS_LEN];
+};
+
 void setupWifi();
 
 void connectWifi(const char* ssid, const char* password);
@@ -17,6 +29,8 @@ void sendJSONReading(int seq, int vrms_mV, int irms_mA, int pavg_cW,
      const char* powerPoints, const char* time,
      const char* server, const char* apiKey);
 
-void recieveUART(); // to be implemented later
+bool readLine(char* buf, size_t bufLen);
+
+bool readUARTReading(UARTReading &reading);
 
 #endif // WIRELESS_H

@@ -108,3 +108,51 @@ void sendJSONReading(int seq, int vrms_mV, int irms_mA, int pavg_cW,
     cJSON_Delete(root);
 }
 
+bool readLine(char* buf, size_t bufLen) {
+    size_t idx = 0;
+    while (true) {
+        if (Serial.available() > 0) {
+            char c = Serial.read();
+            if (c == '\n') {
+                buf[idx] = '\0';
+                return true;
+            } else {
+                if (idx < bufLen - 1) {
+                    buf[idx++] = c;
+                }
+            }
+        }
+    }
+}
+
+bool readUARTReading(UARTReading &reading) {
+    char line[MAX_POINTS_LEN];
+
+    // Read numeric values
+    // Read vrms_mV
+    if (!readLine(line, sizeof(line))) return false;
+    reading.vrms_mV = atoi(line);   // Convert string to int
+
+    // Read irms_mA
+    if (!readLine(line, sizeof(line))) return false;
+    reading.irms_mA = atoi(line);   // Convert string to int
+
+    // Read pavg_cW
+    if (!readLine(line, sizeof(line))) return false;
+    reading.pavg_cW = atoi(line);   // Convert string to int
+
+    // Read points values
+    if (!readLine(line, sizeof(line))) return false;
+    strncpy(reading.voltagePoints, line, MAX_POINTS_LEN);
+
+    if (!readLine(line, sizeof(line))) return false;
+    strncpy(reading.currentPoints, line, MAX_POINTS_LEN);
+
+    if (!readLine(line, sizeof(line))) return false;
+    strncpy(reading.powerPoints, line, MAX_POINTS_LEN);
+
+    if (!readLine(line, sizeof(line))) return false;
+    strncpy(reading.timePoints, line, MAX_POINTS_LEN);
+
+    return true;
+}
