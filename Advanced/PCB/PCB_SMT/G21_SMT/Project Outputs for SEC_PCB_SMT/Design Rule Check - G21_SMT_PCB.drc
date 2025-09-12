@@ -1,7 +1,7 @@
 Protel Design System Design Rule Check
 PCB File : C:\Users\frede\Desktop\P2 COMPSYS\Semester2\COMPSYS209\ec209-2025-project-2025_team_21\Advanced\PCB\PCB_SMT\G21_SMT\G21_SMT_PCB.PcbDoc
-Date     : 11/09/2025
-Time     : 12:24:02 pm
+Date     : 13/09/2025
+Time     : 2:33:09 am
 
 Processing Rule : Clearance Constraint (Gap=0.4mm) (All),(All)
 Rule Violations :0
@@ -10,8 +10,7 @@ Processing Rule : Short-Circuit Constraint (Allowed=No) (All),(All)
 Rule Violations :0
 
 Processing Rule : Un-Routed Net Constraint ( (All) )
-   Violation between Un-Routed Net Constraint: Net Vref5 Between Pad R28-2(102.718mm,80.991mm) on Top Layer And Track (111.223mm,80.616mm)(111.223mm,82.427mm) on Top Layer 
-Rule Violations :1
+Rule Violations :0
 
 Processing Rule : Modified Polygon (Allow modified: No), (Allow shelved: No)
 Rule Violations :0
@@ -20,25 +19,7 @@ Processing Rule : Width Constraint (Min=0.4mm) (Max=0.4mm) (Preferred=0.4mm) (Al
 Rule Violations :0
 
 Processing Rule : SMD To Corner (Distance=0.4mm) (All)
-   Violation between SMD To Corner Constraint: (0.323mm < 0.4mm) Between Pad C18-1(119.907mm,91.669mm) on Top Layer And Track (119.907mm,90.646mm)(119.907mm,91.669mm) on Top Layer Actual Distance = 0.323mm
-   Violation between SMD To Corner Constraint: (0.275mm < 0.4mm) Between Pad C2-1(122.94mm,54.128mm) on Top Layer And Track (123.29mm,53.654mm)(123.765mm,53.654mm) on Top Layer Actual Distance = 0.275mm
-   Violation between SMD To Corner Constraint: (0.185mm < 0.4mm) Between Pad C5-2(105.68mm,60.709mm) on Top Layer And Track (105.648mm,60.677mm)(106.361mm,59.963mm) on Top Layer Actual Distance = 0.185mm
-   Violation between SMD To Corner Constraint: (0.302mm < 0.4mm) Between Pad P3-1(117.704mm,88.748mm) on Multi-Layer And Track (118.254mm,89.494mm)(118.755mm,89.494mm) on Top Layer Actual Distance = 0.302mm
-   Violation between SMD To Corner Constraint: (0.149mm < 0.4mm) Between Pad R20-2(102.743mm,46.339mm) on Top Layer And Track (103.093mm,45.989mm)(103.592mm,45.989mm) on Top Layer Actual Distance = 0.149mm
-   Violation between SMD To Corner Constraint: (0.101mm < 0.4mm) Between Pad R23-2(112.938mm,54.11mm) on Top Layer And Track (113.282mm,53.309mm)(113.282mm,53.469mm) on Top Layer Actual Distance = 0.101mm
-   Violation between SMD To Corner Constraint: (0.177mm < 0.4mm) Between Pad R26-2(124.714mm,51.927mm) on Top Layer And Track (124.765mm,52.13mm)(124.765mm,52.654mm) on Top Layer Actual Distance = 0.177mm
-   Violation between SMD To Corner Constraint: (0.011mm < 0.4mm) Between Pad R3-2(79.045mm,46.422mm) on Top Layer And Track (79.045mm,46.422mm)(79.756mm,46.422mm) on Top Layer Actual Distance = 0.011mm
-   Violation between SMD To Corner Constraint: (0.366mm < 0.4mm) Between Pad R9-2(98.028mm,48.26mm) on Top Layer And Track (98.267mm,48.499mm)(98.944mm,48.499mm) on Top Layer Actual Distance = 0.366mm
-   Violation between SMD To Corner Constraint: (0.292mm < 0.4mm) Between Pad TP_SDA-1(114.071mm,92.024mm) on Multi-Layer And Track (114.071mm,92.123mm)(114.757mm,92.809mm) on Top Layer Actual Distance = 0.292mm
-   Violation between SMD To Corner Constraint: (0.29mm < 0.4mm) Between Pad TP_Vdc-1(79.147mm,53.113mm) on Multi-Layer And Track (79.22mm,53.186mm)(79.22mm,54.149mm) on Top Layer Actual Distance = 0.29mm
-   Violation between SMD To Corner Constraint: (0.351mm < 0.4mm) Between Pad U1-11(107.701mm,52.451mm) on Top Layer And Track (106.712mm,52.071mm)(107.002mm,52.361mm) on Top Layer Actual Distance = 0.351mm
-   Violation between SMD To Corner Constraint: (0.225mm < 0.4mm) Between Pad U1-7(101.981mm,48.641mm) on Top Layer And Track (101.981mm,48.641mm)(102.946mm,48.641mm) on Top Layer Actual Distance = 0.225mm
-   Violation between SMD To Corner Constraint: (0.167mm < 0.4mm) Between Pad U2-5(115.487mm,46.736mm) on Top Layer And Track (114.579mm,46.736mm)(115.487mm,46.736mm) on Top Layer Actual Distance = 0.167mm
-   Violation between SMD To Corner Constraint: (0.29mm < 0.4mm) Between Pad U5-1(113.623mm,80.616mm) on Top Layer And Track (113.623mm,80.616mm)(113.623mm,82.107mm) on Top Layer Actual Distance = 0.29mm
-   Violation between SMD To Corner Constraint: (0.167mm < 0.4mm) Between Pad U5-16(106.223mm,73.216mm) on Top Layer And Track (104.988mm,72.898mm)(105.223mm,73.132mm) on Top Layer Actual Distance = 0.167mm
-   Violation between SMD To Corner Constraint: (0.249mm < 0.4mm) Between Pad U5-5(110.423mm,80.616mm) on Top Layer And Track (110.423mm,80.616mm)(110.423mm,82.065mm) on Top Layer Actual Distance = 0.249mm
-   Violation between SMD To Corner Constraint: (0.187mm < 0.4mm) Between Pad VR1-1(80.244mm,56.388mm) on Multi-Layer And Track (80.244mm,55.173mm)(80.244mm,56.388mm) on Top Layer Actual Distance = 0.187mm
-Rule Violations :18
+Rule Violations :0
 
 Processing Rule : Power Plane Connect Rule(Relief Connect )(Expansion=0.6mm) (Conductor Width=0.6mm) (Air Gap=0.4mm) (Entries=4) (All)
 Rule Violations :0
@@ -56,19 +37,10 @@ Processing Rule : Minimum Solder Mask Sliver (Gap=0.1mm) (All),(All)
 Rule Violations :0
 
 Processing Rule : Silk To Solder Mask (Clearance=0.1mm) (IsPad),(All)
-   Violation between Silk To Solder Mask Clearance Constraint: (0.043mm < 0.1mm) Between Pad U1-1(101.981mm,56.261mm) on Top Layer And Text "U1" (99.765mm,56.295mm) on Top Overlay [Top Overlay] to [Top Solder] clearance [0.043mm]
-Rule Violations :1
+Rule Violations :0
 
 Processing Rule : Silk to Silk (Clearance=0.1mm) (All),(All)
-   Violation between Silk To Silk Clearance Constraint: (0.02mm < 0.1mm) Between Arc (88.685mm,51.733mm) on Top Overlay And Text "TP_Vref5" (84.643mm,49.291mm) on Top Overlay Silk Text to Silk Clearance [0.02mm]
-   Violation between Silk To Silk Clearance Constraint: (0.093mm < 0.1mm) Between Arc (98.806mm,91.694mm) on Top Overlay And Text "R16" (97.506mm,89.137mm) on Top Overlay Silk Text to Silk Clearance [0.093mm]
-   Violation between Silk To Silk Clearance Constraint: (0.099mm < 0.1mm) Between Text "J1" (91.459mm,87.003mm) on Top Overlay And Track (91.161mm,54.864mm)(91.161mm,105.664mm) on Top Overlay Silk Text to Silk Clearance [0.099mm]
-   Violation between Silk To Silk Clearance Constraint: (0.077mm < 0.1mm) Between Text "R10" (99.055mm,45.728mm) on Top Overlay And Track (98.828mm,45.328mm)(98.828mm,47.128mm) on Top Overlay Silk Text to Silk Clearance [0.077mm]
-   Violation between Silk To Silk Clearance Constraint: (0.088mm < 0.1mm) Between Text "R20" (101.131mm,42.223mm) on Top Overlay And Track (100.893mm,41.435mm)(100.893mm,45.035mm) on Top Overlay Silk Text to Silk Clearance [0.088mm]
-   Violation between Silk To Silk Clearance Constraint: (0.052mm < 0.1mm) Between Text "TP_Vdc" (80.938mm,53.585mm) on Top Overlay And Track (77.694mm,54.8mm)(87.894mm,54.8mm) on Top Overlay Silk Text to Silk Clearance [0.052mm]
-   Violation between Silk To Silk Clearance Constraint: (0.068mm < 0.1mm) Between Text "TP_Vref5" (84.643mm,49.291mm) on Top Overlay And Track (84.206mm,50.127mm)(84.431mm,50.127mm) on Top Overlay Silk Text to Silk Clearance [0.068mm]
-   Violation between Silk To Silk Clearance Constraint: (0.068mm < 0.1mm) Between Text "TP_Vref5" (84.643mm,49.291mm) on Top Overlay And Track (84.431mm,45.377mm)(84.431mm,50.127mm) on Top Overlay Silk Text to Silk Clearance [0.068mm]
-Rule Violations :8
+Rule Violations :0
 
 Processing Rule : Net Antennae (Tolerance=0mm) (All)
 Rule Violations :0
@@ -80,6 +52,6 @@ Processing Rule : Height Constraint (Min=0mm) (Max=50mm) (Prefered=12.7mm) (All)
 Rule Violations :0
 
 
-Violations Detected : 28
+Violations Detected : 0
 Waived Violations : 0
 Time Elapsed        : 00:00:00
