@@ -167,7 +167,7 @@ int64_t get_rms_voltage(int32_t voltage_ac_riemann_sum_values[]) {
     return rms_voltage;
 }
 
-int32_t get_rms_current(int32_t current_load_riemann_sum_values[]) {
+int32_t get_peak_current(int32_t current_load_riemann_sum_values[]) {
     int32_t rms_current = 0;
 
     for (int i = 0; i < NUMBER_OF_SAMPLES; i++) {

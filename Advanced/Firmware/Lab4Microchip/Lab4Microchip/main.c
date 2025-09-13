@@ -84,7 +84,7 @@ int main(void)
         }
 		
         rms_voltage = get_rms_voltage(voltage_ac_riemann_sum_values);
-        rms_current = get_rms_current(current_load_riemann_sum_values);
+        rms_current = get_peak_current(current_load_riemann_sum_values);
         average_power = get_average_power(instantaneous_power_riemann_sum_values);
 		
         // Send RMS and Average values (single values) in the same format
