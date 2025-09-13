@@ -17,26 +17,28 @@ void connectWifi(const char* ssid, const char* password){
         Serial.print(n);
         Serial.println(" networks found");
         for (int i = 0; i < n; ++i) {
-        // Print SSID and RSSI for each network found
-        Serial.print(i + 1);
-        Serial.print(": ");
-        Serial.print(WiFi.SSID(i));
-        Serial.print(" (");
-        Serial.print(WiFi.RSSI(i));
-        Serial.print(")");
-        Serial.println((WiFi.encryptionType(i) == WIFI_AUTH_OPEN)?" ":"*");
-        delay(10);
+            // Print SSID and RSSI for each network found
+            Serial.print(i + 1);
+            Serial.print(": ");
+            Serial.print(WiFi.SSID(i));
+            Serial.print(" (");
+            Serial.print(WiFi.RSSI(i));
+            Serial.print(")");
+            Serial.println((WiFi.encryptionType(i) == WIFI_AUTH_OPEN)?" ":"*");
+            delay(10);
         }
     }
 
     WiFi.begin(ssid, password);
 }
 
-void getWifiStatus(){
+bool getWifiStatus(){
     if (WiFi.status() != WL_CONNECTED){
         Serial.print("WiFi not connected!");
+        return false;
     }else{
         Serial.println("WiFi Connected");
+        return true;
     }
 }
 
@@ -104,8 +106,10 @@ void sendJSONReading(int seq, int vrms_mV, int irms_mA, int pavg_cW,
     }
 
     http.end();
-    free(jsonString);
+    cJSON_free(jsonString);
     cJSON_Delete(root);
+
+    seq++;
 }
 
 bool readLine(char* buf, size_t bufLen) {
