@@ -26,34 +26,42 @@ void generateTimePoints(char* buf, size_t bufLen, int startValue, int count) {
     }
 }
 
+static UARTReading reading;
+
 void setup() {
-  Serial.begin(115200);
+  Serial.begin(9600);
+
+  delay(1000);
+
+  Serial.println("Beginning setup");
+
   setupWifi();
   connectWifi(WIFI_SSID, WIFI_PASSWORD);
+
+  Serial.println("Ending setup");
+
+  delay(1000);
 }
 
 void loop() {
   char timePoints[MAX_TIME_LEN];
-  UARTReading reading;
 
-  getWifiStatus();
+  if (!getWifiStatus()) WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
 
   generateTimePoints(timePoints, sizeof(timePoints), seq * 40 + 1, 40);
 
   if (readUARTReading(reading)) {
-        Serial.println("Received reading:");
-        Serial.printf("Seq: %d, Vrms: %d, Irms: %d, Pavg: %d\n", reading.vrms_mV, reading.irms_mA, reading.pavg_cW);
-        Serial.printf("Voltage points: %s\n", reading.voltagePoints);
-        Serial.printf("Current points: %s\n", reading.currentPoints);
-        Serial.printf("Power points: %s\n", reading.powerPoints);
-    }
+    Serial.println("Received reading:");
+    Serial.printf("Seq: %d, Vrms: %d, Irms: %d, Pavg: %d\n", reading.vrms_mV, reading.irms_mA, reading.pavg_cW);
+    Serial.printf("Voltage points: %s\n", reading.voltagePoints);
+    Serial.printf("Current points: %s\n", reading.currentPoints);
+    Serial.printf("Power points: %s\n", reading.powerPoints);
 
-  // Send JSON
-  sendJSONReading(seq, reading.vrms_mV, reading.irms_mA, reading.pavg_cW,
-                  reading.voltagePoints, reading.currentPoints, reading.powerPoints,
-                  timePoints, SERVER_URL, APIKEY);
+    // Send JSON
+    sendJSONReading(seq, reading.vrms_mV, reading.irms_mA, reading.pavg_cW,
+                    reading.voltagePoints, reading.currentPoints, reading.powerPoints,
+                    timePoints, SERVER_URL, APIKEY);
+  }
 
-  seq++;
-
-  delay(5000); // wait between posts
+  //delay(50); // wait between posts
 }
