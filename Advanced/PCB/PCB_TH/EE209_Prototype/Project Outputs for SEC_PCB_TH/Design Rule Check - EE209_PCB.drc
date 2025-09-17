@@ -1,7 +1,7 @@
 Protel Design System Design Rule Check
 PCB File : C:\Users\Dan\Documents\UoA\2025\ECE209\ec209-2025-project-2025_team_21\Advanced\PCB\PCB_TH\EE209_Prototype\EE209_PCB.PcbDoc
 Date     : 17/09/2025
-Time     : 12:00:00 pm
+Time     : 7:17:02 pm
 
 Processing Rule : Clearance Constraint (Gap=0.4mm) (All),(All)
 Rule Violations :0
@@ -10,8 +10,7 @@ Processing Rule : Short-Circuit Constraint (Allowed=No) (All),(All)
 Rule Violations :0
 
 Processing Rule : Un-Routed Net Constraint ( (All) )
-   Violation between Un-Routed Net Constraint: Polygon  (NONET_L01_P007) on Top Layer Dead Copper - Net Not Assigned.
-Rule Violations :1
+Rule Violations :0
 
 Processing Rule : Modified Polygon (Allow modified: No), (Allow shelved: No)
 Rule Violations :0
@@ -20,18 +19,13 @@ Processing Rule : Width Constraint (Min=0.4mm) (Max=10mm) (Preferred=0.6mm) (All
 Rule Violations :0
 
 Processing Rule : SMD To Corner (Distance=0.4mm) (All)
-   Violation between SMD To Corner Constraint: (0.065mm < 0.4mm) Between Pad D2-2(42.164mm,21.844mm) on Multi-Layer And Track (42.164mm,21.594mm)(42.612mm,21.146mm) on Top Layer Actual Distance = 0.065mm
-Rule Violations :1
+Rule Violations :0
 
 Processing Rule : Power Plane Connect Rule(Relief Connect )(Expansion=0.6mm) (Conductor Width=0.6mm) (Air Gap=0.4mm) (Entries=4) (All)
 Rule Violations :0
 
 Processing Rule : Minimum Annular Ring (Minimum=0.076mm) (All)
-   Violation between Minimum Annular Ring: (No Ring) Pad Free-6(3.556mm,3.556mm) on Multi-Layer (Annular Ring missing on Top Layer)
-   Violation between Minimum Annular Ring: (No Ring) Pad Free-6(3.556mm,90.17mm) on Multi-Layer (Annular Ring missing on Top Layer)
-   Violation between Minimum Annular Ring: (No Ring) Pad Free-6(92.964mm,3.556mm) on Multi-Layer (Annular Ring missing on Top Layer)
-   Violation between Minimum Annular Ring: (No Ring) Pad Free-6(92.964mm,90.17mm) on Multi-Layer (Annular Ring missing on Top Layer)
-Rule Violations :4
+Rule Violations :0
 
 Processing Rule : Hole Size Constraint (Min=0.4mm) (Max=10mm) (All)
 Rule Violations :0
@@ -43,25 +37,7 @@ Processing Rule : Minimum Solder Mask Sliver (Gap=0.1mm) (All),(All)
 Rule Violations :0
 
 Processing Rule : Silk To Solder Mask (Clearance=0.1mm) (IsPad),(All)
-   Violation between Silk To Solder Mask Clearance Constraint: (Collision < 0.1mm) Between Pad C8-1(50.252mm,34.036mm) on Multi-Layer And Track (30.861mm,33.782mm)(91.567mm,33.782mm) on Bottom Overlay [Bottom Overlay] to [Bottom Solder] clearance [0mm]
-   Violation between Silk To Solder Mask Clearance Constraint: (Collision < 0.1mm) Between Pad C8-2(45.252mm,34.036mm) on Multi-Layer And Track (30.861mm,33.782mm)(91.567mm,33.782mm) on Bottom Overlay [Bottom Overlay] to [Bottom Solder] clearance [0mm]
-   Violation between Silk To Solder Mask Clearance Constraint: (Collision < 0.1mm) Between Pad R1-2(80.01mm,33.716mm) on Multi-Layer And Track (30.861mm,33.782mm)(91.567mm,33.782mm) on Bottom Overlay [Bottom Overlay] to [Bottom Solder] clearance [0mm]
-   Violation between Silk To Solder Mask Clearance Constraint: (Collision < 0.1mm) Between Pad R14-1(31.75mm,51.374mm) on Multi-Layer And Track (30.861mm,33.782mm)(30.861mm,93.853mm) on Bottom Overlay [Bottom Overlay] to [Bottom Solder] clearance [0mm]
-   Violation between Silk To Solder Mask Clearance Constraint: (Collision < 0.1mm) Between Pad R14-2(31.75mm,40.574mm) on Multi-Layer And Track (30.861mm,33.782mm)(30.861mm,93.853mm) on Bottom Overlay [Bottom Overlay] to [Bottom Solder] clearance [0mm]
-   Violation between Silk To Solder Mask Clearance Constraint: (Collision < 0.1mm) Between Pad R2-1(83.312mm,33.716mm) on Multi-Layer And Track (30.861mm,33.782mm)(91.567mm,33.782mm) on Bottom Overlay [Bottom Overlay] to [Bottom Solder] clearance [0mm]
-   Violation between Silk To Solder Mask Clearance Constraint: (Collision < 0.1mm) Between Pad U1-1(51.562mm,54.864mm) on Multi-Layer And Track (46.514mm,55.348mm)(50.514mm,55.348mm) on Top Overlay [Top Overlay] to [Top Solder] clearance [0mm]
-   Violation between Silk To Solder Mask Clearance Constraint: (Collision < 0.1mm) Between Pad U1-1(51.562mm,54.864mm) on Multi-Layer And Track (50.514mm,47.348mm)(50.514mm,55.348mm) on Top Overlay [Top Overlay] to [Top Solder] clearance [0mm]
-   Violation between Silk To Solder Mask Clearance Constraint: (Collision < 0.1mm) Between Pad U1-2(51.562mm,52.324mm) on Multi-Layer And Track (50.514mm,47.348mm)(50.514mm,55.348mm) on Top Overlay [Top Overlay] to [Top Solder] clearance [0mm]
-   Violation between Silk To Solder Mask Clearance Constraint: (Collision < 0.1mm) Between Pad U1-3(51.562mm,49.784mm) on Multi-Layer And Track (50.514mm,47.348mm)(50.514mm,55.348mm) on Top Overlay [Top Overlay] to [Top Solder] clearance [0mm]
-   Violation between Silk To Solder Mask Clearance Constraint: (Collision < 0.1mm) Between Pad U1-4(51.562mm,47.244mm) on Multi-Layer And Track (46.514mm,47.348mm)(50.514mm,47.348mm) on Top Overlay [Top Overlay] to [Top Solder] clearance [0mm]
-   Violation between Silk To Solder Mask Clearance Constraint: (Collision < 0.1mm) Between Pad U1-4(51.562mm,47.244mm) on Multi-Layer And Track (46.514mm,47.434mm)(50.514mm,47.434mm) on Top Overlay [Top Overlay] to [Top Solder] clearance [0mm]
-   Violation between Silk To Solder Mask Clearance Constraint: (Collision < 0.1mm) Between Pad U1-4(51.562mm,47.244mm) on Multi-Layer And Track (50.514mm,39.434mm)(50.514mm,47.434mm) on Top Overlay [Top Overlay] to [Top Solder] clearance [0mm]
-   Violation between Silk To Solder Mask Clearance Constraint: (Collision < 0.1mm) Between Pad U1-4(51.562mm,47.244mm) on Multi-Layer And Track (50.514mm,47.348mm)(50.514mm,55.348mm) on Top Overlay [Top Overlay] to [Top Solder] clearance [0mm]
-   Violation between Silk To Solder Mask Clearance Constraint: (Collision < 0.1mm) Between Pad U1-5(51.562mm,44.704mm) on Multi-Layer And Track (50.514mm,39.434mm)(50.514mm,47.434mm) on Top Overlay [Top Overlay] to [Top Solder] clearance [0mm]
-   Violation between Silk To Solder Mask Clearance Constraint: (Collision < 0.1mm) Between Pad U1-6(51.562mm,42.164mm) on Multi-Layer And Track (50.514mm,39.434mm)(50.514mm,47.434mm) on Top Overlay [Top Overlay] to [Top Solder] clearance [0mm]
-   Violation between Silk To Solder Mask Clearance Constraint: (Collision < 0.1mm) Between Pad U1-7(51.562mm,39.624mm) on Multi-Layer And Track (46.514mm,39.434mm)(50.514mm,39.434mm) on Top Overlay [Top Overlay] to [Top Solder] clearance [0mm]
-   Violation between Silk To Solder Mask Clearance Constraint: (Collision < 0.1mm) Between Pad U1-7(51.562mm,39.624mm) on Multi-Layer And Track (50.514mm,39.434mm)(50.514mm,47.434mm) on Top Overlay [Top Overlay] to [Top Solder] clearance [0mm]
-Rule Violations :18
+Rule Violations :0
 
 Processing Rule : Silk to Silk (Clearance=0.1mm) (All),(All)
 Rule Violations :0
@@ -70,18 +46,12 @@ Processing Rule : Net Antennae (Tolerance=0mm) (All)
 Rule Violations :0
 
 Processing Rule : Board Clearance Constraint (Gap=0mm) (All)
-   Violation between Board Outline Clearance(Outline Edge): (Collision < 0.5mm) Between Board Edge And Track (30.861mm,33.782mm)(30.861mm,93.853mm) on Bottom Overlay 
-   Violation between Board Outline Clearance(Outline Edge): (Collision < 0.5mm) Between Board Edge And Track (30.861mm,93.853mm)(91.567mm,93.853mm) on Bottom Overlay 
-   Violation between Board Outline Clearance(Outline Edge): (Collision < 0.5mm) Between Board Edge And Track (55.245mm,108.839mm)(67.31mm,108.839mm) on Bottom Overlay 
-   Violation between Board Outline Clearance(Outline Edge): (Collision < 0.5mm) Between Board Edge And Track (55.245mm,93.911mm)(55.245mm,108.839mm) on Bottom Overlay 
-   Violation between Board Outline Clearance(Outline Edge): (Collision < 0.5mm) Between Board Edge And Track (67.31mm,93.853mm)(67.31mm,108.839mm) on Bottom Overlay 
-   Violation between Board Outline Clearance(Outline Edge): (Collision < 0.5mm) Between Board Edge And Track (91.567mm,33.782mm)(91.567mm,93.853mm) on Bottom Overlay 
-Rule Violations :6
+Rule Violations :0
 
 Processing Rule : Height Constraint (Min=0mm) (Max=50mm) (Prefered=12.7mm) (All)
 Rule Violations :0
 
 
-Violations Detected : 30
+Violations Detected : 0
 Waived Violations : 0
 Time Elapsed        : 00:00:00
