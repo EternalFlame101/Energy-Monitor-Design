@@ -189,6 +189,10 @@ DocumentUniqueId=
 DocumentPath=Project Outputs for EE209_Prototype\Design Rule Check - EE209_PCB.html
 DItemRevisionGUID=
 
+[GeneratedDocument2]
+DocumentPath=Project Outputs for SEC_PCB_TH\Design Rule Check - EE209_PCB.html
+DItemRevisionGUID=
+
 [Configuration1]
 Name=Sources
 ParameterCount=0
