@@ -1,7 +1,7 @@
 Protel Design System Design Rule Check
 PCB File : C:\Users\frede\Desktop\P2 COMPSYS\Semester2\COMPSYS209\ec209-2025-project-2025_team_21\Advanced\PCB\PCB_SMT\G21_SMT\G21_SMT_PCB.PcbDoc
-Date     : 15/09/2025
-Time     : 1:01:23 am
+Date     : 18/09/2025
+Time     : 12:16:52 am
 
 Processing Rule : Clearance Constraint (Gap=0.4mm) (All),(All)
 Rule Violations :0
@@ -10,10 +10,7 @@ Processing Rule : Short-Circuit Constraint (Allowed=No) (All),(All)
 Rule Violations :0
 
 Processing Rule : Un-Routed Net Constraint ( (All) )
-   Violation between Un-Routed Net Constraint: Net GND Between Pad R13-1(82.525mm,37.88mm) on Top Layer And Pad R12-1(84.679mm,37.88mm) on Top Layer 
-   Violation between Un-Routed Net Constraint: Net Vis Between Pad R12-2(84.679mm,35.88mm) on Top Layer And Track (85.954mm,43.688mm)(88.722mm,46.457mm) on Top Layer 
-   Violation between Un-Routed Net Constraint: Net GND Between Via (76.454mm,38.811mm) from Top Layer to Bottom Layer And Pad R13-1(82.525mm,37.88mm) on Top Layer 
-Rule Violations :3
+Rule Violations :0
 
 Processing Rule : Modified Polygon (Allow modified: No), (Allow shelved: No)
 Rule Violations :0
@@ -28,11 +25,7 @@ Processing Rule : Power Plane Connect Rule(Relief Connect )(Expansion=0.6mm) (Co
 Rule Violations :0
 
 Processing Rule : Minimum Annular Ring (Minimum=0.076mm) (All)
-   Violation between Minimum Annular Ring: (No Ring) Pad Free-2(127.026mm,107.086mm) on Multi-Layer (Annular Ring missing on Top Layer)
-   Violation between Minimum Annular Ring: (No Ring) Pad Free-4(127.026mm,23.419mm) on Multi-Layer (Annular Ring missing on Top Layer)
-   Violation between Minimum Annular Ring: (No Ring) Pad Free-6(62.992mm,23.419mm) on Multi-Layer (Annular Ring missing on Top Layer)
-   Violation between Minimum Annular Ring: (No Ring) Pad Free-7(62.992mm,107.086mm) on Multi-Layer (Annular Ring missing on Top Layer)
-Rule Violations :4
+Rule Violations :0
 
 Processing Rule : Hole Size Constraint (Min=0.4mm) (Max=10mm) (All)
 Rule Violations :0
@@ -50,8 +43,7 @@ Processing Rule : Silk to Silk (Clearance=0.1mm) (All),(All)
 Rule Violations :0
 
 Processing Rule : Net Antennae (Tolerance=0mm) (All)
-   Violation between Net Antennae: Track (85.954mm,43.688mm)(88.722mm,46.457mm) on Top Layer 
-Rule Violations :1
+Rule Violations :0
 
 Processing Rule : Board Clearance Constraint (Gap=0mm) (All)
 Rule Violations :0
@@ -60,6 +52,6 @@ Processing Rule : Height Constraint (Min=0mm) (Max=50mm) (Prefered=12.7mm) (All)
 Rule Violations :0
 
 
-Violations Detected : 8
+Violations Detected : 0
 Waived Violations : 0
 Time Elapsed        : 00:00:01

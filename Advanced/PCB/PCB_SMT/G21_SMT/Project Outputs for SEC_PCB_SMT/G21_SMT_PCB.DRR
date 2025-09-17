@@ -1,0 +1,22 @@
+----------------------------------------------------------------------------------------------------------------------------------
+NCDrill File Report For: G21_SMT_PCB.PcbDoc   18/09/2025  12:18:51 am
+----------------------------------------------------------------------------------------------------------------------------------
+
+Layer Pair : Top Layer to Bottom Layer
+ASCII RoundHoles File : G21_SMT_PCB-RoundHoles.TXT
+ASCII SlotHoles File : G21_SMT_PCB-SlotHoles.TXT
+
+Tool       Hole Size               Hole Tolerance               Hole Type       Hole Count   Plated         Tool Travel
+----------------------------------------------------------------------------------------------------------------------------------
+T1      25mil (0.635mm)                                           Slot              3         PTH        1.30inch (33.07mm)
+T2      28mil (0.711mm)                                           Round             40        PTH        14.83inch (376.73mm)
+T3      35mil (0.899mm)                                           Round             15        PTH        6.45inch (163.94mm)
+T4      39mil (1.001mm)                                           Round             42        PTH        11.70inch (297.09mm)
+T5      40mil (1.021mm)                                           Round             40        PTH        6.70inch (170.18mm)
+T6      54mil (1.369mm)                                           Round             3         PTH        0.20inch (5.10mm)
+T7      126mil (3.2mm)                                            Round             4         PTH        8.97inch (227.90mm)
+T8      250mil (6.35mm)                                           Round             2         PTH        0.90inch (22.86mm)
+----------------------------------------------------------------------------------------------------------------------------------
+Totals                                                                              149
+
+Total Processing Time (hh:mm:ss) : 00:00:00

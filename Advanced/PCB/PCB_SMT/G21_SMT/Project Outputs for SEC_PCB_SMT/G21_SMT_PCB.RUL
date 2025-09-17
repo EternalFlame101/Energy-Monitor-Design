@@ -1,0 +1,6 @@
+DRC Rules Export File for PCB: C:\Users\frede\Desktop\P2 COMPSYS\Semester2\COMPSYS209\ec209-2025-project-2025_team_21\Advanced\PCB\PCB_SMT\G21_SMT\G21_SMT_PCB.PcbDoc
+RuleKind=MinimumAnnularRing|RuleName=MinimumAnnularRing|Scope=Board|Minimum=3.00
+RuleKind=ShortCircuit|RuleName=ShortCircuit|Scope=Board|Allowed=0
+RuleKind=SolderMaskExpansion|RuleName=SolderMaskExpansion|Scope=Board|Minimum=4.00
+RuleKind=Width|RuleName=Width|Scope=Board|Minimum=15.75
+RuleKind=Clearance|RuleName=Clearance|Scope=Board|Minimum=15.75

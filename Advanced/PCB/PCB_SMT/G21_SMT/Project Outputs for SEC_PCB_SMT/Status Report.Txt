@@ -1,0 +1,13 @@
+Output: NC Drill Files
+Type  : NC Drill
+From  : PCB Document [G21_SMT_PCB.PcbDoc]
+   Generated File[G21_SMT_PCB-RoundHoles.TXT]
+   Generated File[G21_SMT_PCB-SlotHoles.TXT]
+   Generated File[G21_SMT_PCB.LDP]
+   Generated File[G21_SMT_PCB.DRR]
+
+
+Files Generated   : 4
+Documents Printed : 0
+
+Finished Output Generation At 12:18:51 am On 18/09/2025

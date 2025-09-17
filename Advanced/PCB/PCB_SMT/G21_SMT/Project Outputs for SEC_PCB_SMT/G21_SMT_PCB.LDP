@@ -1,0 +1,3 @@
+Layer Pairs Export File for PCB: C:\Users\frede\Desktop\P2 COMPSYS\Semester2\COMPSYS209\ec209-2025-project-2025_team_21\Advanced\PCB\PCB_SMT\G21_SMT\G21_SMT_PCB.PcbDoc
+LayersSetName=Top_Bot_Thru_Holes|DrillFile=g21_smt_pcb-roundholes.txt|DrillLayers=gtl,gbl
+LayersSetName=Top_Bot_Slot_Holes|DrillFile=g21_smt_pcb-slotholes.txt|DrillLayers=gtl,gbl
