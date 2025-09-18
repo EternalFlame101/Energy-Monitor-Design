@@ -1,7 +1,7 @@
 Protel Design System Design Rule Check
-PCB File : C:\Users\Dan\Documents\UoA\2025\ECE209\ec209-2025-project-2025_team_21\Advanced\PCB\PCB_TH\EE209_Prototype\EE209_PCB.PcbDoc
-Date     : 17/09/2025
-Time     : 7:17:02 pm
+PCB File : C:\Users\Dudu2\Documents\.1\UOA\second-year\S2_Compsys209\ProjectFiles\ec209-2025-project-2025_team_21\Advanced\PCB\PCB_TH\EE209_Prototype\EE209_PCB.PcbDoc
+Date     : 9/18/2025
+Time     : 12:14:01 PM
 
 Processing Rule : Clearance Constraint (Gap=0.4mm) (All),(All)
 Rule Violations :0
@@ -54,4 +54,4 @@ Rule Violations :0
 
 Violations Detected : 0
 Waived Violations : 0
-Time Elapsed        : 00:00:00
+Time Elapsed        : 00:00:01
